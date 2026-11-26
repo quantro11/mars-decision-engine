@@ -1009,6 +1009,24 @@
         }
       }
 
+      // 10. Zorunlu Tatbikat & Saha Doğrulaması Bandı (Mandatory Field Verification Banner on Canvas)
+      const bannerTxt = tr
+        ? '⚠ DEPREM / SEL TATBİKAT SENARYOSU (USGS + OPEN-METEO + OSRM) · SAHA DOĞRULAMASI ZORUNLUDUR'
+        : '⚠ EARTHQUAKE / FLOOD DRILL SCENARIO (USGS + OPEN-METEO + OSRM) · FIELD VERIFICATION MANDATORY';
+      ctx.font = `700 ${10 * dpr}px "SF Mono", "IBM Plex Mono", monospace`;
+      const bw = ctx.measureText(bannerTxt).width + 18 * dpr;
+      const bh = 22 * dpr;
+      const bx = 12 * dpr;
+      const by = 48 * dpr;
+      ctx.fillStyle = 'rgba(15, 18, 25, 0.9)';
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.4 * dpr;
+      ctx.strokeRect(bx, by, bw, bh);
+      ctx.fillStyle = '#fbbf24';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(bannerTxt, bx + 9 * dpr, by + bh / 2);
+
       ctx.restore();
     }
 
@@ -1191,7 +1209,7 @@
           if (global.matchMedia && global.matchMedia('(hover: none)').matches) { tip.classList.add('hidden'); return; }
           const nearLbl = bestDist < 80 ? escHtml(bestCity) : `${escHtml(bestCity)} (${bestDist.toFixed(0)} km)`;
           const sum = ER.getRoadFeedSummary ? ER.getRoadFeedSummary().counts : { open: 50, damaged: 2, blocked: 1 };
-          tip.innerHTML = `<span class="tt-region">${nearLbl} · ${surfTxt}</span><b>${escHtml(fmtLat(v.lat))}, ${escHtml(fmtLon(v.lon))}</b><br>MGRS: <b>${escHtml(mgrs)}</b> · Datum: WGS-84<br>KGM Ağ: ${sum.open} Açık · ${sum.damaged} Hasarlı · ${sum.blocked} Kapalı<br>${land ? 'Kara Taşıtı & İKA Uygun (1.0g · 1013 hPa)' : 'Deniz Koridoru (Ro-Ro / TCG Bayraktar / Hava)'}`;
+          tip.innerHTML = `<span class="tt-region">${nearLbl} · ${surfTxt}</span><b>${escHtml(fmtLat(v.lat))}, ${escHtml(fmtLon(v.lon))}</b><br>MGRS: <b>${escHtml(mgrs)}</b> · Datum: WGS-84<br>OSM/OSRM Ağ: ${sum.open} Açık · ${sum.damaged} Hasarlı · ${sum.blocked} Kapalı<br>${land ? 'Kara Taşıtı & İKA Uygun (1.0g · 1013 hPa)' : 'Deniz Koridoru (Ro-Ro / TCG Bayraktar / Hava)'}`;
           const r = canvas.getBoundingClientRect();
           tip.classList.remove('hidden');
           const tipW = tip.offsetWidth || 220, tipH = tip.offsetHeight || 95;

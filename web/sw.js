@@ -1,7 +1,7 @@
 // Offline Cache-First Service Worker for Martiap (Planetary Layers & Core UI)
 (function (sw) {
   'use strict';
-  const CACHE_NAME = 'mde-planetary-cache-v13';
+  const CACHE_NAME = 'mde-planetary-cache-v14';
   const CORE_ASSETS = [
     './',
     './index.html',
@@ -10,6 +10,7 @@
     './caves.js',
     './planet_profiles.js',
     './scoring.js',
+    './ignorance.js',
     './regions.js',
     './earth_roads.js',
     './astar.js',

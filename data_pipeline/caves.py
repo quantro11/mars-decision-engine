@@ -59,7 +59,7 @@ def distance_grid(caves, W, H):
     lon = np.radians(-180 + (np.arange(W) + 0.5) * 360 / W)[None, :]
     best = np.full((H, W), np.inf, np.float32)
     clat = np.radians([c[0] for c in caves]); clon = np.radians([c[1] for c in caves])
-    for la, lo in zip(clat, clon):
+    for la, lo in zip(clat, clon, strict=True):
         a = np.sin((lat - la) / 2) ** 2 + np.cos(lat) * np.cos(la) * np.sin((lon - lo) / 2) ** 2
         np.minimum(best, (2 * R * np.arcsin(np.sqrt(np.clip(a, 0, 1)))).astype(np.float32), out=best)
     return best

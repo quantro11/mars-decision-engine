@@ -721,8 +721,8 @@
       if (cSec) {
         const h2 = cSec.querySelector('h2');
         const hint = cSec.querySelector('.hint');
-        if (h2) h2.textContent = tr ? 'AFAD Öncelikli Sahra & Lojistik Üsleri' : 'AFAD Priority Field Hospital & Logistics Hubs';
-        if (hint) hint.textContent = 'UN OCHA · Eurocode 7 · KGM';
+        if (h2) h2.textContent = tr ? 'Tatbikat Senaryosu: Öncelikli Sahra & Lojistik Üsleri' : 'Drill Scenario: Priority Field Hospital & Logistics Hubs';
+        if (hint) hint.textContent = tr ? '⚠ Saha Doğrulaması Zorunludur' : '⚠ Field Verification Mandatory';
       }
       const ol = $('#candidates');
       if (!ol) return;
@@ -735,7 +735,7 @@
         li.innerHTML =
           `<div class="card-top"><span class="rank">#${h.rank}</span><b>${escHtml(tr ? h.name : h.nameEn)}</b><span class="score">${h.scorePct}%</span></div>` +
           `<div class="card-sub">${h.lat.toFixed(2)}°N, ${h.lon.toFixed(2)}°E · MGRS ${escHtml(mgrs)}</div>` +
-          `<div class="card-sub">${tr ? 'Eğim' : 'Slope'} ${h.slopeDeg.toFixed(1)}° · ${tr ? 'Rakım' : 'Elev'} ${h.elevM} m · FS = ${h.fs} (${tr ? 'Güvenli' : 'Safe'})</div>` +
+          `<div class="card-sub">${tr ? 'Eğim' : 'Slope'} ${h.slopeDeg.toFixed(1)}° · ${tr ? 'Rakım' : 'Elev'} ${h.elevM} m · FS = ${h.fs} · ⚠ ${tr ? 'Saha Doğrulaması Zorunlu' : 'Verify in Field'}</div>` +
           `<div class="card-sub">${escHtml(h.corridor)}</div>`;
         const pickHub = () => {
           S.afad = S.afad || {};
@@ -756,7 +756,7 @@
       const dSec = $('#detail-sec');
       if (dSec) {
         const h2 = dSec.querySelector('h2');
-        if (h2) h2.textContent = tr ? 'Seçili Dünya Konumu & Saha Analizi' : 'Selected Earth Location & Field Analysis';
+        if (h2) h2.textContent = tr ? 'Seçili Dünya Konumu (Tatbikat Analizi)' : 'Selected Earth Location (Drill Analysis)';
       }
       const box = $('#detail');
       if (!box) return;
@@ -798,19 +798,21 @@
       const locTitle = (S.afad && S.afad.inspected && S.afad.inspected.name) || (nearNode ? `${nearNode.name} (${nearDist.toFixed(0)} km)` : 'Anadolu / Akdeniz');
 
       box.innerHTML =
-        `<div class="detail-head">` +
+        `<div class="crisis-verdict bad"><b>⚠ SAHA DOĞRULAMASI ZORUNLUDUR:</b> Deprem/Sel Tatbikat Senaryosu (USGS + Open-Meteo + OSRM). Resmi canlı AFAD verisi değildir.</div>` +
+        `<div class="detail-head mt-sm">` +
           `<div><b>${escHtml(locTitle)}</b><div class="card-sub">WGS-84: ${lat.toFixed(4)}°N, ${lon.toFixed(4)}°E · MGRS: <b>${escHtml(mgrs)}</b></div></div>` +
           `<span class="badge-mode ${isLand ? 'badge-live' : 'badge-ref'}">${isLand ? (tr ? 'KARA SAHASI' : 'LAND') : (tr ? 'DENİZ ALANI' : 'MARITIME')}</span>` +
         `</div>` +
         `<div class="tactical-card mt-sm">` +
+          `<div class="kv"><span>${tr ? 'Veri Kaynağı' : 'Data Provenance'}</span><b>USGS + Open-Meteo + OSM/OSRM</b></div>` +
           `<div class="kv"><span>${tr ? 'Yerçekimi & Atmosfer' : 'Gravity & Atmosphere'}</span><b>1.00 g (9.81 m/s²) · 1013.25 hPa (%21 O₂)</b></div>` +
           `<div class="kv"><span>${tr ? 'Referans Elipsoid & Grid' : 'Datum & Military Grid'}</span><b>WGS-84 (EPSG:4326) · ${escHtml(mgrs)}</b></div>` +
           `<div class="kv"><span>${tr ? 'Sahra / Konteyner Eğimi' : 'Field Slope & Bearing'}</span><b class="${slopeVal <= 3 ? 'ok' : 'warn'}">${slopeVal.toFixed(1)}° (ISO 668 ≤ 3.0° · Bekker &lt; 8 mm)</b></div>` +
           `<div class="kv"><span>${tr ? 'Eurocode 7 Heyelan Güvenliği' : 'Eurocode 7 Landslide FS'}</span><b class="${fs >= 1.5 ? 'ok' : 'warn'}">FS = ${fs} (${rainVal} mm/24s WMO)</b></div>` +
-          `<div class="kv"><span>${tr ? 'En Yakın KGM Karayolu' : 'Nearest Highway Corridor'}</span><b class="${roadCls}">${nearRoad ? escHtml(nearRoad.name.split(' ').slice(0, 3).join(' ')) : 'D-817'} · ${roadStatusTxt}</b></div>` +
+          `<div class="kv"><span>${tr ? 'En Yakın OSRM Karayolu' : 'Nearest OSRM Highway'}</span><b class="${roadCls}">${nearRoad ? escHtml(nearRoad.name.split(' ').slice(0, 3).join(' ')) : 'D-817'} · ${roadStatusTxt}</b></div>` +
           `<div class="kv"><span>${tr ? 'En Yakın Deniz Limanı (Ro-Ro)' : 'Nearest Sea Port'}</span><b>⚓ ${nearPort ? escHtml(nearPort.name) + ' (' + portDist.toFixed(0) + ' km)' : 'İskenderun'}</b></div>` +
           `<div class="kv"><span>${tr ? 'En Yakın Havalimanı (Hava Köprüsü)' : 'Nearest Airfield'}</span><b>✈️ ${nearAir ? escHtml(nearAir.name) + ' (' + airDist.toFixed(0) + ' km)' : 'Hatay / İncirlik'}</b></div>` +
-          `<div class="kv"><span>${tr ? 'INSARAG & Triyaj Standardı' : 'INSARAG & Triage Standard'}</span><b>Heavy USAR · T1-T4 Uluslararası Triyaj</b></div>` +
+          `<div class="kv"><span>${tr ? 'Operasyonel Kural' : 'Operational Rule'}</span><b class="warn">⚠ SAHA DOĞRULAMASI ZORUNLUDUR</b></div>` +
         `</div>` +
         `<div class="row mt-sm">` +
           `<button type="button" id="afad-det-set-start" class="btn-spec">📍 ${tr ? 'Başlangıç Noktası Yap' : 'Set as A* Start'}</button>` +
@@ -894,17 +896,17 @@
         populateEarthFlyto(tr, ER);
         const bSub = $('.brand-sub');
         if (bSub) bSub.textContent = tr
-          ? 'Dünya 1.0g · AFAD Afet Lojistiği, KGM Otonom Karayolu Ağı ve Multimodal (Kara/Deniz/Hava) Karar Motoru'
-          : 'Earth 1.0g · AFAD Disaster Logistics, Autonomous Highway Network & Multimodal Decision Engine';
+          ? 'Dünya 1.0g · Deprem/Sel Tatbikat Senaryosu (USGS + Open-Meteo + OSRM) · Saha Doğrulaması Zorunludur'
+          : 'Earth 1.0g · Earthquake/Flood Drill Scenario (USGS + Open-Meteo + OSRM) · Field Verification Mandatory';
         const gTxt = $('#guide-text');
         if (gTxt) gTxt.textContent = tr
-          ? 'Sağdaki 5 öncelikli AFAD lojistik ve sahra hastanesi üssünden birini seçin veya haritada herhangi iki noktaya tıklayarak A* kara/deniz/hava yardım koridoru oluşturun.'
-          : 'Select one of the 5 priority AFAD logistics & field hospital hubs below or click any two points on Earth to plan an A* land/sea/air corridor.';
-        if ($('#hud-layer')) $('#hud-layer').textContent = tr ? 'KATMAN · ULTRA-HD UYDU + KGM & AFAD CBS AĞI' : 'LAYER · ULTRA-HD SAT + KGM & AFAD GIS';
+          ? 'Deprem/Sel Tatbikat Senaryosu (USGS + Open-Meteo + OSRM): Sağdaki 5 tatbikat üssünden birini seçin, haritada iki noktaya tıklayın veya seyirci koordinatını girip sahnede çalıştırın. ⚠ Saha doğrulaması zorunludur.'
+          : 'Earthquake/Flood Drill Scenario (USGS + Open-Meteo + OSRM): Select a drill hub, click two points on the map, or enter an audience coordinate. ⚠ Field verification is mandatory.';
+        if ($('#hud-layer')) $('#hud-layer').textContent = tr ? 'TATBİKAT KATMANI · USGS + OPEN-METEO + OSRM (SAHA DOĞRULAMASI ZORUNLUDUR)' : 'DRILL LAYER · USGS + OPEN-METEO + OSRM (VERIFY IN FIELD)';
         if ($('#hud-proj')) $('#hud-proj').textContent = S.viewMode === '3d' ? 'WGS-84 3B Küre (1.0g)' : 'WGS-84 Equirectangular (EPSG:4326)';
         if ($('#hud-hint')) $('#hud-hint').textContent = tr
-          ? 'Kaydırmak için sürükleyin, yakınlaştırmak için tekerleği kullanın · 1. Tık: A* Başlangıç, 2. Tık: A* Hedef'
-          : 'Drag to pan, scroll to zoom · 1st Click: A* Start, 2nd Click: A* Goal';
+          ? '⚠ SAHA DOĞRULAMASI ZORUNLUDUR · 1. Tık: A* Başlangıç, 2. Tık: A* Hedef'
+          : '⚠ FIELD VERIFICATION MANDATORY · 1st Click: A* Start, 2nd Click: A* Goal';
         renderEarthCandidates(tr, ER);
         const inspPt = S.afad.inspected || S.afad.customGoal || S.afad.customStart || { lat: sc.lat, lon: sc.lon, name: tr ? sc.locTitle : sc.locTitleEn };
         renderEarthDetail(inspPt.lat, inspPt.lon, tr, ER);
@@ -949,8 +951,8 @@
             feedNote.textContent = `⚡ ${sum.sourceLabel}: ${topD}`;
           } else {
             feedNote.textContent = tr
-              ? 'Tüm KGM / OSM ana arterleri açık. Otonom sismik ve meteorolojik izleme aktif.'
-              : 'All main highway arteries open. Autonomous seismic and weather monitoring active.';
+              ? 'Tüm OSM / OSRM ana arterleri açık (tatbikat varsayılanı). USGS sismik ve Open-Meteo izleme aktif.'
+              : 'All main OSM / OSRM arteries open (drill default). USGS seismic and Open-Meteo monitoring active.';
           }
         }
       }
@@ -1031,10 +1033,66 @@
             const roadStr = (astarRes.usedRoads && astarRes.usedRoads.length)
               ? ` Güzergah: ${astarRes.usedRoads.slice(0, 4).join(' → ')}${astarRes.usedRoads.length > 4 ? ' …' : ''}.`
               : '';
-            $('#afad-verdict-note').textContent = `${sName} → ${gName}: ${astarRes.notice || ''}${roadStr} [${veh.stdClass || 'INSARAG/AFAD Standardı'}]`;
+            $('#afad-verdict-note').textContent = `${sName} → ${gName}: ${astarRes.notice || ''}${roadStr} [⚠ SAHA DOĞRULAMASI ZORUNLUDUR · Deprem/Sel Tatbikat Senaryosu (USGS + Open-Meteo + OSRM)]`;
           }
         }
       }
+    }
+
+    const btnStageRun = $('#afad-stage-run-btn');
+    if (btnStageRun) {
+      btnStageRun.onclick = () => {
+        const inp = $('#afad-stage-coord');
+        if (!inp || !inp.value) return;
+        const parts = inp.value.trim().split(/[\s,;]+/).map(Number).filter(Number.isFinite);
+        if (parts.length < 2) return;
+        const lat = Math.max(-84, Math.min(84, parts[0]));
+        const lon = Math.max(-180, Math.min(180, parts[1]));
+        const lbl = `Canlı Sahne Koordinatı (${lat.toFixed(2)}°N, ${lon.toFixed(2)}°E)`;
+        S.afad = S.afad || {};
+        S.afad.customGoal = { lat, lon, name: lbl };
+        S.afad.inspected = { lat, lon, name: lbl };
+        if ($('#afad-goal-city')) $('#afad-goal-city').value = '';
+        renderAFAD();
+        if (ctx.onAfadFly) ctx.onAfadFly(lat, lon, 7.5);
+        announce(`Canlı sahne koordinatı çalıştırıldı: ${lat.toFixed(2)}, ${lon.toFixed(2)}. Saha doğrulaması zorunludur.`, doc);
+      };
+    }
+
+    const btnCta = $('#afad-cta-btn');
+    if (btnCta) {
+      btnCta.onclick = () => {
+        const noteEl = $('#afad-cta-note');
+        if (noteEl) {
+          noteEl.textContent = '✓ "Omurgayı Kendi Sahana Getir" Pilot Daveti & BYO-Layer API Şeması oluşturuldu (github.com/quantro11/mars-decision-engine). Saha doğrulaması zorunludur.';
+        }
+        const payload = {
+          cta: 'Omurgayı Kendi Sahana Getir — Kurumsal Tatbikat Pilot Daveti & Açık API Başvurusu',
+          repository: 'https://github.com/quantro11/mars-decision-engine',
+          live_demo: 'https://martiap.space',
+          launch_flow: [
+            '1. T-7: Gizli veri fragmanı + bekleme listesi (waitlist)',
+            '2. T-0: Canlı 20 dk demo (Mars MOLA/SWIM/TES -> Dünya USGS/Open-Meteo/OSRM tatbikat geçişi)',
+            '3. Açık Kaynak Drop: MIT lisanslı tam karar omurgası ve doğrulama betikleri',
+            '4. Canlı Sahne: Seyirci kendi koordinatını getirsin, sahnede canlı çalıştır',
+            '5. Tek CTA: Omurgayı kendi sahana getir (pilot daveti + API başvurusu)'
+          ],
+          mandatory_disclaimer: 'SAHA DOĞRULAMASI ZORUNLUDUR — Deprem/sel tatbikat senaryosudur (USGS + Open-Meteo + OpenStreetMap/OSRM; resmi AFAD/KGM canlı verisi değildir).',
+          byo_layer_api_endpoint: '/api/earth_feed?mode=status&lat=36.20&lon=36.16'
+        };
+        try {
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = doc.createElement('a');
+          a.href = url;
+          a.download = 'martiap-omurgayi-kendi-sahana-getir-pilot-api.json';
+          doc.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        } catch (_) {}
+        announce('Omurgayı Kendi Sahana Getir pilot daveti ve API şeması indirildi.', doc);
+      };
     }
 
     const selScenario = $('#afad-scenario-select');
@@ -1118,7 +1176,7 @@
         await ER.fetchLiveExternalFeeds({ lat: sc.lat, lon: sc.lon });
         renderAFAD();
         if (ctx.onAfadFly) ctx.onAfadFly(sc.lat, sc.lon);
-        announce(isTr() ? 'KGM, AFAD ve USGS canlı yol durumu otonom olarak güncellendi.' : 'Live road conditions synchronized.', doc);
+        announce(isTr() ? 'USGS ve Open-Meteo tatbikat yol durumu güncellendi (saha doğrulaması zorunludur).' : 'USGS and Open-Meteo drill road conditions synchronized (field verification mandatory).', doc);
       };
     }
 

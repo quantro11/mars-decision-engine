@@ -15,9 +15,10 @@ can safely travel from there**, and **whether the base survives a global dust st
 | **Landing site** | Which regions best balance safe landing, water ice and daily life, and what does one chosen spot look like? Mission presets and weight sliders (HLS-2015 vetoes: elevation ≤ +2 km, slope, \|lat\| ≤ 50°), Top-5 candidates with 100-run Monte Carlo stability (95 % Wilson interval). Pin any spot for its compatibility score, what hurts it, and each rover class's range. | MOLA elevation / slope / roughness (~5.2 km/px), SWIM 2.0 ice consistency, TES thermal inertia and dust, MSL-RAD-calibrated GCR dose, MGC³ cave candidates (unconfirmed); rover energy/range model per class (assumptions marked in `web/vehicles.json`) |
 | **Tactical EVA · 16 km²** | Around a chosen site, which 100 m cells are drivable, which are risky, and what limits the rover? | Pre-cut **4 km × 4 km, 40 × 40 cells at 100 m** from the MOLA-HRSC 200 m blended DEM and THEMIS 100 m day-IR mosaic for 9 sites (4 well-known landing areas + 5 Top-5 candidates); optional live JMARS WMS queries (off by default) |
 | **Rover route** | Safest A* path between two points for a Mini, Lab or Crewed rover (or a walking EVA): distance, climb, slope check, sols needed, energy and recharge stops. | 8-connected spherical A* on the 4096 × 2048 grid with slope, roughness and loose-dust costs |
-| **Dust-storm power** | Does the base keep power and heat through a 2018-class storm (τ up to ~11)? A strip under the sliders gives the answer immediately, with per-rover survival. | 120-sol power/thermal simulation calibrated to Opportunity's June 2018 storm (τ ≈ 10.8), seasonal insolation, dust on panels, Kilopower 10 kWe design target, SPE shelter depth |
+| **Dust-storm power** | Does the base keep power and heat through a 2018-class storm (τ up to ~11)? A strip under the sliders gives the answer immediately, with per-rover survival. | 120-sol power/thermal simulation calibrated to Opportunity's June 2018 storm (τ ≈ 10.8), seasonal insolation, dust on panels, Kilopower 10 kWe design target, August-1972-class SPE shelter depth (King fit, NASA NTRS 20140000593) |
+| **Earth Drill (Dual-Use)** | How does the same decision backbone behave on Earth 1.0g earthquake/flood drill scenarios? Multimodal land/sea/air A* routing, field-hospital siting (ISO 668 ≤ 3°, Eurocode 7 FS) and live audience coordinate testing. *(Research/drill simulation — field verification mandatory; not an official AFAD/KGM live feed.)* | Open USGS seismic catalog, Open-Meteo weather, OpenStreetMap / OSRM 53-corridor graph & Natural Earth 50m land/sea mask (`/api/earth_feed`) |
 
-Plus a 2D map / 3D WebGL MOLA globe and an **Export brief** button (JSON + printable report + GeoJSON).
+Plus a 2D map / 3D WebGL globe, an **Export brief** button (JSON + printable report + GeoJSON / MAVLink WPL 110), and the **Ignorance Atlas** core (`web/ignorance.js`, `docs/ignorance_atlas_mimari.md`) modeling `KNOWN` / `KNOWN_UNKNOWN` / `UNKNOWN_UNKNOWN` knowledge gaps with Wilson 95% bands and `unknownCost` / `seekUnknown` A* routing hooks.
 
 ## What is a model, what is data, what is a heuristic
 
@@ -43,25 +44,27 @@ Being explicit about this matters more than any single number:
 web/index.html          # open directly in a modern browser (file:// works offline via web/layers_data.js)
 ```
 
-Deep links: `index.html?preset=isru`, `?view=3d`, `?demo=route&from=Jezero&to=Nili`, `?demo=crisis&site=Arcadia&tau=9&kp=1`.
+Deep links: `index.html?preset=isru`, `?view=3d`, `?demo=route&from=Jezero&to=Nili`, `?demo=crisis&site=Arcadia&tau=9&kp=1`, `?demo=ignorance`.
 
-**What runs where:** all analysis runs in the browser with no third-party JavaScript libraries. The hosted site has one
-small Vercel serverless proxy (`/api/wms`, optional live JMARS queries in Tactical EVA, off by default) and loads its fonts
-from Google Fonts (system fonts are used when unavailable). A service worker caches the app for offline use after the
-first visit.
+**What runs where:** all analysis runs in the browser with no third-party JavaScript libraries. The hosted site has two
+small Vercel serverless proxies (`/api/wms` for optional live JMARS queries in Tactical EVA, off by default; and
+`/api/earth_feed` for optional USGS/Open-Meteo/OSRM Earth drill feeds) and loads its fonts from Google Fonts (system
+fonts are used when unavailable). A service worker (`web/sw.js`) caches the app for offline use after the first visit.
 
 ## Tests and build
 
 ```bash
-node tests/scoring.test.js      # scoring, A*, storm, radiation, ice access, heating, SPE, suit model, dust-risk index
-node tests/ui.test.js           # UI modules, brief/GeoJSON export, i18n parity, landing site, rover classes, storm verdict
-node tests/tactical_eva.test.js # 16 km² Tactical EVA engine, configs, VICAR parsing
-node tests/integrity.test.js    # DOM/i18n sync, strict CSP, accessibility, every service-worker asset exists
-python tests/test_pipeline.py   # data pipeline unit checks
-python tests/test_robotics.py   # robotics kernel and MAVLink export
-node tests/e2e.test.js          # headless Chromium (HTTP + file://, Web Worker, WebGL, CSP)
-node tools/build.js             # dist/ for HTTP hosting (excludes the file://-only layers_data.js)
-node tools/validate.js          # -> docs/validation.md
+node tools/build.js                         # dist/ for HTTP hosting (excludes the file://-only layers_data.js)
+node tests/scoring.test.js                  # scoring, A*, storm, radiation, ice access, heating, SPE, suit model, dust-risk index
+node tests/ui.test.js                       # UI modules, brief/GeoJSON export, i18n parity, landing site, rover classes, storm verdict
+node tests/tactical_eva.test.js             # 16 km² Tactical EVA engine, configs, VICAR parsing
+node tests/ignorance.test.js                # Ignorance Atlas Rumsfeld states, Wilson 95% CI, A* unknownCost/seekUnknown
+node tests/integrity.test.js                # DOM/i18n sync, API validation, strict CSP, accessibility, SW assets, dist/ sync
+python tests/test_pipeline.py               # data pipeline unit checks
+python tests/test_robotics.py               # robotics kernel, terrestrial SAR and MAVLink export
+python tests/test_flight_qualification.py   # F Prime CRC-32 frames and FDIR watchdog stress tests
+node tests/e2e.test.js                      # headless Chromium (HTTP + file://, Web Worker, WebGL, Ignorance demo, Earth drill, CSP)
+node tools/validate.js                      # -> docs/validation.md
 ```
 
 **Optional relief tiles:** `node tools/build_detail_tiles.mjs` can generate sharper zoom tiles from a locally downloaded
@@ -100,15 +103,15 @@ python fetch_eva_cutouts.py  # 16 km² Tactical EVA pre-cuts (with node ../tools
 ## Repository layout
 
 ```
-api/             wms.js   Optional JMARS WMS proxy for live Tactical EVA queries
+api/             wms.js (optional JMARS WMS proxy), earth_feed.js (USGS/Open-Meteo/OSRM Earth drill proxy)
 data_pipeline/   Download and preprocessing scripts for all layers and Tactical EVA pre-cuts
-web/             index.html, style.css, app.js, worker.js, sw.js, globe3d.js, scoring.js, astar.js, storm.js,
-                 tactical_eva_engine.js, vehicles.json (+ vehicles_data.js mirror), layers/
+web/             index.html, style.css, app.js, worker.js, sw.js, globe3d.js, scoring.js, ignorance.js,
+                 earth_roads.js, astar.js, storm.js, tactical_eva_engine.js, vehicles.json (+ mirror), layers/
 web/ui/          panels.js, landing_site.js, tactical_eva_ui.js, map2d.js, brief.js, i18n.js (EN/TR), …
 tools/           validate.js, build.js, sync_configs_to_js.js, hls2015_ez_sites.json
-robotics/        ROS 2 node, MAVLink waypoint exporter, HIL test bridge (simulated telemetry by default)
-tests/           scoring, ui, tactical_eva, integrity, e2e, test_pipeline.py, test_robotics.py
-docs/            methodology.md, validation.md, pitch.md, yarisma_raporu_tr.md
+robotics/        ROS 2 node, F Prime adapter, FDIR watchdog, terrestrial SAR, MAVLink exporter, HIL bridge
+tests/           scoring, ui, tactical_eva, ignorance, integrity, e2e, test_pipeline.py, test_robotics.py, test_flight_qualification.py
+docs/            methodology.md, validation.md, ignorance_atlas_mimari.md, pitch.md, yarisma_raporu_tr.md, valilik_yonetici_ozeti.md
 ```
 
 ## Primary data sources

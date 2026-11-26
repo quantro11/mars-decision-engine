@@ -14,7 +14,7 @@ import sys
 import os
 import json
 import argparse
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 
 # MAVLink Mission Constants
 MAV_CMD_NAV_WAYPOINT = 16

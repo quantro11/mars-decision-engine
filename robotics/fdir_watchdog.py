@@ -12,8 +12,7 @@ License: MIT
 """
 
 import time
-import math
-from typing import Dict, List, Tuple, Optional, Any
+from typing import Dict, List, Tuple, Any
 
 # Operational Flight State Machine Enum
 STATE_INIT = 0

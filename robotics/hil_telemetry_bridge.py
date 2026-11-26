@@ -13,7 +13,6 @@ import sys
 import time
 import json
 import math
-import socket
 import argparse
 from typing import Dict, Any
 

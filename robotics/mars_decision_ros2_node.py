@@ -29,9 +29,8 @@ WALKBACK_RESERVE_MIN = 0.25    # 25% mandatory PLSS reserve
 try:
     import rclpy
     from rclpy.node import Node
-    from geometry_msgs.msg import PoseStamped, Point
     from nav_msgs.msg import Path
-    from std_msgs.msg import String, Float32
+    from std_msgs.msg import String
     ROS2_AVAILABLE = True
 except ImportError:
     ROS2_AVAILABLE = False
@@ -86,9 +85,7 @@ class MarsDecisionKernel:
                                terrain_factor: float = 1.2) -> Dict[str, float]:
         """Pandolf-Santee bioenergetics adapted for 0.38g Mars gravity.
         Calculates metabolic energy expenditure (W), O2 rate (g/min), and CO2 rate."""
-        m_total = m_crew_kg + m_suit_kg
         g_ratio = MARS_G / 9.81  # 0.378
-        effective_mass = m_crew_kg + (m_suit_kg * g_ratio)
 
         # Pandolf equation adapted for reduced gravity
         # M = 1.5 * W + 2.0 * (W + L) * (L / W)^2 + n * (W + L) * (1.5 * V^2 + 0.35 * V * G)
@@ -240,11 +237,11 @@ class MarsDecisionROS2Node(Node):
 def run_standalone_daemon(port: int = 9120):
     """Runs kernel as an autonomous standalone daemon with JSON-RPC over stdout/CLI."""
     kernel = MarsDecisionKernel()
-    sys.stderr.write(f'=======================================================\n')
-    sys.stderr.write(f' Quantro Flight Systems · Q-11 Mars Autonomous Kernel   \n')
-    sys.stderr.write(f' Mode: STANDALONE ONBOARD DAEMON (Zero ROS2 dependency)\n')
+    sys.stderr.write('=======================================================\n')
+    sys.stderr.write(' Quantro Flight Systems · Q-11 Mars Autonomous Kernel   \n')
+    sys.stderr.write(' Mode: STANDALONE ONBOARD DAEMON (Zero ROS2 dependency)\n')
     sys.stderr.write(f' Protocol: JSON-RPC over StdIn/StdOut · Port: {port}    \n')
-    sys.stderr.write(f'=======================================================\n')
+    sys.stderr.write('=======================================================\n')
 
     # Self-test demonstration packet
     sample_criteria = {'elev_m': -1450.0, 'slope_deg': 3.2, 'lat_deg': -18.4, 'ice': 0.72}

@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'robotics'))
 
 from mars_decision_ros2_node import MarsDecisionKernel
-from mavlink_mission_exporter import export_mavlink_mission, format_mavlink_waypoint_line
+from mavlink_mission_exporter import export_mavlink_mission
 from hil_telemetry_bridge import generate_hil_telemetry_packet
 from terrestrial_sar_engine import TerrestrialSAREngine
 

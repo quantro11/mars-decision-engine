@@ -12,8 +12,8 @@ sys.path.insert(0, os.path.join(ROOT, 'robotics'))
 
 from fprime_flight_adapter import FPrimeFlightFrame, FlightTelemetryChannels, TLM_CHAN_POSITION
 from fdir_watchdog import (
-    FDIRWatchdog, STATE_STANDBY, STATE_TRAVERSE_ACTIVE,
-    STATE_SHELTER_EVACUATION, STATE_SAFE_MODE, FAULT_IMU_TILT_EXCESSIVE
+    FDIRWatchdog, STATE_TRAVERSE_ACTIVE,
+    STATE_SHELTER_EVACUATION, STATE_SAFE_MODE
 )
 
 

@@ -52,14 +52,24 @@ Uygulama tek bir akıştan ve dört sekmeden oluşur:
 
 ---
 
-## 5. Dünya–Mars çift kullanım
+## 5. Dünya–Mars çift kullanım (Deprem / Sel Tatbikat Senaryosu)
 
-- **Afet sonrası alan seçimi:** Aynı çok kriterli puanlama (eğim, zemin, su yakınlığı, tehlike katmanları) geçici yaşam alanı seçimine uyarlanabilir.
-- **Arazi aracı rotalaması:** Çoklu tehlike A\* planlayıcısı heyelan/çamur/dik yamaç verisiyle çalışabilir; sonuçlar GeoJSON olarak QGIS'e aktarılır.
+- **Yarışma durumu:** NASA Space Apps Challenge resmi değerlendirme sonuçları Aralık 2026 / Ocak 2027 döneminde açıklanacaktır (**Sonuçlar bekleniyor**).
+- **Veri kaynağı şeffaflığı ve zorunlu uyarı:** Dünya tatbikat modülü resmi AFAD veya KGM iç ağ verisiyle beslenmez; **USGS sismik kataloğu + Open-Meteo meteoroloji verisi + OpenStreetMap / OSRM (53 ana karayolu koridoru) + Natural Earth 50m (2160×1080 kara/deniz maskesi)** açık verileri üzerinde çalışan bir **deprem/sel tatbikat senaryosudur**. Üretilen her rota ve yer seçimi çıktısında **"Saha doğrulaması zorunludur"** bandı yer alır.
+- **SPE Radyasyon Referansı:** Akut güneş fırtınası ve regolit zırhlama hesabı **Ağustos 1972 sınıfı SPE (King fit, Orion CEV tasarım temeli, NASA NTRS 20140000593, $\lambda = 15\text{ g/cm}^2$)** modeline dayanır.
+- **Afet sonrası alan seçimi:** Aynı çok kriterli puanlama (ISO 668 $\le 3^\circ$ konteyner eğimi, Eurocode 7 heyelan $FS \ge 1.5$, su/ulaşım yakınlığı) geçici barınma alanı tatbikat simülasyonuna uyarlanmıştır *(saha doğrulaması zorunludur)*.
+- **Multimodal (Kara/Deniz/Hava) A\* rotalaması:** Çoklu tehlike A\* planlayıcısı kapalı yolları ve deniz engellerini denetler; sonuçlar GeoJSON ve MAVLink WPL 110 olarak dışa aktarılır *(saha doğrulaması zorunludur)*.
 
 ---
 
-## 6. 3 dakikalık canlı demo
+## 6. Lansman akışı ve 3 / 20 dakikalık canlı sahne protokolü
+
+- **Lansman Akışı:**
+  1. **T-7:** Gizli veri fragmanı + geliştirici/kurum bekleme listesi (waitlist).
+  2. **T-0 Canlı 20 dk Demo:** Mars (MOLA/SWIM/TES + Ağustos 1972 sınıfı SPE + 2018 toz fırtınası) → Dünya (USGS + Open-Meteo + OSRM deprem/sel tatbikat senaryosu) canlı geçişi.
+  3. **Açık Kaynak Drop:** Tüm karar omurgasının ve doğrulama betiklerinin sahnede açık kaynak olarak yayınlanması.
+  4. **Seyirci Koordinat Testi:** Seyircinin getirdiği rastgele bir koordinatın sahnede canlı girilip çalıştırılması.
+  5. **Tek CTA:** **"Omurgayı kendi sahana getir"** (kurumsal tatbikat pilot daveti + açık API başvurusu).
 
 1. **0:00–0:45 İniş yeri – öncelikler:** "Landing safety" ve "Water ice & resources" ön ayarları arasında geçiş yapın; en iyi bölgenin ekvatordan kuzeye kaydığını gösterin. Bir adayı açıp puanını açıklayın.
 2. **0:45–1:30 İğne ve Taktik EVA:** Haritada bir noktaya tıklayın, gezgin sınıfını değiştirip menzil çemberini gösterin; ardından 16 km² sekmesinde 100 m çözünürlüğe inin.

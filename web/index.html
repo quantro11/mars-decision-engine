@@ -44,7 +44,7 @@
     <button class="mode-btn" data-mode="route" aria-pressed="false"><span class="mode-label">Rover route</span></button>
     <button class="mode-btn" data-mode="crisis" aria-pressed="false"><span class="mode-label">Dust-storm power</span></button>
     <button class="mode-btn" data-mode="afad" aria-pressed="false"><span class="mode-label">AFAD Afet · Dünya</span></button>
-    <button type="button" class="mode-btn earth-nav-btn" id="btn-earth-roads"><span class="mode-label">KGM Yol &amp; Fay Ağı</span></button>
+    <button type="button" class="mode-btn earth-nav-btn" id="btn-earth-roads"><span class="mode-label">OSM Yol &amp; Fay Ağı</span></button>
     <button type="button" class="mode-btn earth-nav-btn" id="btn-earth-maritime"><span class="mode-label">Akdeniz Deniz &amp; Hava</span></button>
     <button type="button" class="mode-btn earth-nav-btn" id="btn-earth-siting"><span class="mode-label">Sahra Hastanesi</span></button>
     <button type="button" class="mode-btn earth-nav-btn" id="btn-return-mars"><span class="mode-label">🪐 Mars Moduna Dön</span></button>
@@ -474,32 +474,34 @@
       <div id="crisis-summary"></div>
     </section>
 
-    <section id="panel-afad" class="mode-panel hidden" aria-label="AFAD Disaster Logistics Planner">
+    <section id="panel-afad" class="mode-panel hidden" aria-label="Earth Disaster Drill & Logistics Scenario">
       <div class="sec-head">
-        <h2>AFAD Afet &amp; Lojistik</h2>
-        <span class="hint">WGS-84 · MGRS · INSARAG</span>
+        <h2>Deprem / Sel Tatbikat Senaryosu</h2>
+        <span class="hint">USGS · Open-Meteo · OSRM</span>
       </div>
-      <p class="help">KGM/OSM karayolu ağı, otonom yol durumu (açık/hasarlı/kapalı), deniz/hava/kara araç seçimi ve uluslararası afet lojistik standartları.</p>
+      <div id="afad-verification-banner" class="crisis-verdict bad" role="note">
+        <b>⚠ SAHA DOĞRULAMASI ZORUNLUDUR:</b> Bu modül resmi AFAD/KGM canlı verisiyle beslenmez; açık kaynak <b>USGS + Open-Meteo + OpenStreetMap/OSRM</b> tabanlı bir <b>deprem/sel tatbikat senaryosudur</b>.
+      </div>
 
-      <div class="control-group">
-        <label for="afad-scenario-select">Afet Senaryosu &amp; Bölge
+      <div class="control-group mt-sm">
+        <label for="afad-scenario-select">Deprem / Sel Tatbikat Senaryosu
           <select id="afad-scenario-select" class="ls-select">
-            <option value="maras">Kahramanmaraş - Pazarcık &amp; Hatay (Deprem Afet Koridoru)</option>
-            <option value="marmara">Marmara - İstanbul / Kocaeli Sahra Hastanesi Seçimi</option>
-            <option value="rize">Karadeniz - Rize / Artvin Taşkın &amp; Heyelan Riski</option>
+            <option value="maras">Kahramanmaraş - Pazarcık &amp; Hatay (Deprem Tatbikat Senaryosu)</option>
+            <option value="marmara">Marmara - İstanbul / Kocaeli Sahra Hastanesi Tatbikatı</option>
+            <option value="rize">Karadeniz - Rize / Artvin Taşkın &amp; Heyelan Tatbikatı</option>
           </select>
         </label>
 
         <label for="afad-start-city">Başlangıç Noktası (veya Haritaya 1. Tık)
           <select id="afad-start-city" class="ls-select">
-            <option value="">Senaryo AFAD Merkezi (Varsayılan)</option>
+            <option value="">Tatbikat Koordinasyon Merkezi (Varsayılan)</option>
             <option value="antakya">Hatay (Antakya Merkez)</option>
             <option value="iskenderun">İskenderun Limanı (Hatay)</option>
             <option value="maras">Kahramanmaraş</option>
             <option value="gaziantep">Gaziantep</option>
             <option value="adana">Adana / İncirlik</option>
             <option value="mersin">Mersin Limanı</option>
-            <option value="ankara">Ankara (AFAD Lojistik Merkez)</option>
+            <option value="ankara">Ankara (Lojistik Merkez)</option>
             <option value="istanbul">İstanbul (Ambarlı / İGA)</option>
             <option value="izmir">İzmir (Alsancak Limanı)</option>
             <option value="trabzon">Trabzon Limanı</option>
@@ -509,7 +511,7 @@
 
         <label for="afad-goal-city">Hedef Bölge / Ülke (veya Haritaya 2. Tık)
           <select id="afad-goal-city" class="ls-select">
-            <option value="">Senaryo Sahra Hastanesi (Varsayılan)</option>
+            <option value="">Tatbikat Sahra Hastanesi (Varsayılan)</option>
             <option value="cezayir">Cezayir (Algiers · Akdeniz / K. Afrika)</option>
             <option value="tunus">Tunus Limanı (Kuzey Afrika)</option>
             <option value="trablus">Trablus Limanı (Libya)</option>
@@ -532,12 +534,12 @@
         <label for="afad-vehicle-select">Yardım &amp; Kurtarma Aracı Seçimi
           <select id="afad-vehicle-select" class="ls-select">
             <option value="ika">🤖 Alpar / Barkan Otonom İKA (Kara · 28 km/s · 800 kg)</option>
-            <option value="truck">🚛 AFAD Ağır Nakliye Tırı (Kara · 85 km/s · 26 Ton)</option>
+            <option value="truck">🚛 Ağır Nakliye / Yardım Tırı (Kara · 85 km/s · 26 Ton)</option>
             <option value="unimog">🚙 4x4 Taktik Unimog SAR (Kara · 70 km/s · 3.5 Ton)</option>
             <option value="ship">🚢 TCG Bayraktar LST / Yardım Gemisi (Deniz · 19 kn · 1200 Ton)</option>
             <option value="plane">✈️ Airbus A400M Atlas Hava Kargo (Hava · 750 km/s · 37 Ton)</option>
             <option value="heli">🚁 Sikorsky S-70 / T925 SAR Helikopteri (Hava · 260 km/s · 4 Ton)</option>
-            <option value="foot">🚶 AFAD Kentsel Arama-Kurtarma Timi (Yaya · 4.2 km/s · INSARAG)</option>
+            <option value="foot">🚶 Kentsel Arama-Kurtarma Timi (Yaya · 4.2 km/s · INSARAG)</option>
           </select>
         </label>
 
@@ -549,6 +551,21 @@
         </label>
       </div>
 
+      <div class="tactical-card mt-sm">
+        <div class="kv">
+          <span>Canlı Sahne: Seyirci Koordinatı</span>
+          <b>T-0 Canlı Demo</b>
+        </div>
+        <div class="control-group mt-sm">
+          <label for="afad-stage-coord">Koordinat Girin (Enlem, Boylam)
+            <input type="text" id="afad-stage-coord" class="ls-select" value="36.753, 3.058" placeholder="örn. 37.58, 36.93">
+          </label>
+        </div>
+        <div class="row mt-sm">
+          <button type="button" id="afad-stage-run-btn" class="btn-spec">Sahnede Koordinatı Çalıştır</button>
+        </div>
+      </div>
+
       <div class="station-lock">
         <span class="station-lbl">WGS-84 Koordinat &amp; MGRS Grid</span>
         <b id="afad-loc-title">36.20° N, 36.16° E · 37SBA 4465 0987 · Antakya</b>
@@ -556,20 +573,20 @@
 
       <div class="tactical-card mt-sm">
         <div class="kv">
-          <span>Otonom KGM / OSM Yol Ağı</span>
+          <span>OSM / OSRM Tatbikat Yol Ağı</span>
           <b id="afad-road-summary" class="ok">50 AÇIK · 2 HASARLI · 1 KAPALI</b>
         </div>
         <div class="control-group mt-sm">
-          <label for="afad-road-inspect">Karayolu Kesiti Durum Kontrolü (53 Ana Koridor)
+          <label for="afad-road-inspect">Karayolu Kesiti Tatbikat Kontrolü (53 Ana Koridor)
             <select id="afad-road-inspect" class="ls-select"></select>
           </label>
         </div>
         <div class="row mt-sm">
           <button type="button" id="afad-road-toggle-btn" class="ghost">Yolu Aç / Hasarlı / Kapat</button>
-          <button type="button" id="afad-road-sync-btn" class="btn-spec">Otonom KGM/USGS Senkron</button>
+          <button type="button" id="afad-road-sync-btn" class="btn-spec">USGS + Open-Meteo Senkron</button>
         </div>
         <div id="afad-road-feed-note" class="help note-sm mt-sm">
-          KGM/AFAD Otonom Akış Aktif: Fay kırığı, heyelan ve yağış verileriyle kapalı yollar otomatik baypas edilir.
+          Deprem/Sel Tatbikat Senaryosu (USGS + Open-Meteo + OSRM): Kapalı yollar otomatik baypas edilir. Saha doğrulaması zorunludur.
         </div>
       </div>
 
@@ -593,7 +610,7 @@
           <b id="afad-veh-val">Otonom İKA · 800 kg</b>
         </div>
         <div class="kv">
-          <span>A* Lojistik Koridoru &amp; Süre</span>
+          <span>A* Tatbikat Koridoru &amp; Süre</span>
           <b id="afad-route-val">2.4 km · Emniyetli</b>
         </div>
         <div class="kv">
@@ -605,35 +622,52 @@
           <b id="afad-pandolf-val">432 W · 372 kcal/sa</b>
         </div>
         <div class="kv">
-          <span>Sahra Hastanesi (UN OCHA / AFAD)</span>
+          <span>Sahra Hastanesi (Tatbikat Simülasyonu)</span>
           <b id="afad-score-val" class="ok">%94 · OPTİMAL YERLEŞİM</b>
         </div>
         <div class="kv">
           <span>Yamaç Heyelan Güvenliği (Eurocode 7)</span>
           <b id="afad-fs-val" class="ok">FS = 2.45 (GÜVENLİ)</b>
         </div>
+        <div class="kv">
+          <span>Operasyonel Doğrulama</span>
+          <b class="warn">⚠ SAHA DOĞRULAMASI ZORUNLUDUR</b>
+        </div>
         <div id="afad-verdict-note" class="help note-sm mt-sm">
-          Topografik eğim ≤ 3°, taşkın yatağı dışı stabil taban. Bekker zemin batma derinliği &lt; 8 mm.
+          Deprem/sel tatbikat senaryosu çıktısıdır (USGS + Open-Meteo + OSRM). Saha doğrulaması zorunludur.
         </div>
       </div>
 
       <div class="row mt-sm">
-        <button type="button" id="afad-export-geojson" class="ghost">AFAD CBS GeoJSON İndir</button>
+        <button type="button" id="afad-export-geojson" class="ghost">Tatbikat GeoJSON İndir</button>
         <button type="button" id="afad-export-mavlink" class="ghost">İKA / İHA MAVLink İndir</button>
+      </div>
+
+      <div class="tactical-card mt-sm">
+        <div class="kv">
+          <span>Açık Kaynak Karar Omurgası</span>
+          <b class="ok">Pilot &amp; API</b>
+        </div>
+        <p id="afad-cta-note" class="help note-sm mt-sm">
+          Kendi yerel CBS/afet katmanlarınızı açık kaynak karar omurgamıza bağlayın (saha doğrulaması zorunludur).
+        </p>
+        <div class="row mt-sm">
+          <button type="button" id="afad-cta-btn" class="btn-spec">Omurgayı Kendi Sahana Getir (Pilot &amp; API)</button>
+        </div>
       </div>
     </section>
 
     <section id="afad-layers-sec" class="layers earth-layers-sec" aria-label="Dünya CBS Katmanları">
-      <div class="sec-head"><h2>Dünya CBS Katmanları</h2><span class="hint">Ultra-HD · KGM · AFAD</span></div>
+      <div class="sec-head"><h2>Dünya Tatbikat Katmanları</h2><span class="hint">USGS · Open-Meteo · OSRM</span></div>
       <div class="seg seg-grid" id="afad-ov-seg">
         <button type="button" data-eov="hybrid" class="active" aria-pressed="true">HD Uydu + CBS</button>
-        <button type="button" data-eov="roads" aria-pressed="false">KGM Yol Ağı</button>
+        <button type="button" data-eov="roads" aria-pressed="false">OSM/OSRM Yol Ağı</button>
         <button type="button" data-eov="seismic" aria-pressed="false">Fay &amp; Sismik</button>
         <button type="button" data-eov="maritime" aria-pressed="false">Deniz &amp; Hava</button>
       </div>
       <div class="toggles-group mt-sm">
         <label class="check"><input type="checkbox" id="afad-chk-hdtiles" checked> <span>Esri Ultra-HD Uydu Karoları (Canlı Akış)</span></label>
-        <label class="check"><input type="checkbox" id="afad-chk-roads" checked> <span>KGM / OSM Karayolu Ağı (53 Ana Koridor)</span></label>
+        <label class="check"><input type="checkbox" id="afad-chk-roads" checked> <span>OSM / OSRM Karayolu Ağı (53 Ana Koridor)</span></label>
         <label class="check"><input type="checkbox" id="afad-chk-faults" checked> <span>DAF &amp; KAF Aktif Fay Hatları &amp; ShakeMap</span></label>
         <label class="check"><input type="checkbox" id="afad-chk-cities" checked> <span>İl Merkezleri, Limanlar (⚓) ve Üsler</span></label>
       </div>
@@ -802,16 +836,14 @@
   <div class="sources-right mars-sources-bar"><span>Grid 4096 × 2048 · ≈ 5 km per pixel</span></div>
 
   <div class="sources-left earth-sources-bar">
-    <span class="sources-tag">Dünya CBS</span>
-    <span>Esri World Imagery &amp; NASA Blue Marble 8K Ultra-HD</span>
+    <span class="sources-tag">Tatbikat Verisi</span>
+    <span>Deprem/Sel Tatbikat Senaryosu (Resmi AFAD/KGM canlı verisi değildir)</span>
     <span class="hud-sep">·</span>
-    <span>KGM &amp; OpenStreetMap / OSRM Karayolu Ağı (53 Ana Koridor)</span>
+    <span>USGS Sismik + Open-Meteo + OpenStreetMap/OSRM (53 Ana Koridor)</span>
     <span class="hud-sep">·</span>
-    <span>AFAD TBDY-2018 &amp; USGS Canlı Sismik Akış</span>
-    <span class="hud-sep">·</span>
-    <span>UN OCHA / INSARAG &amp; Eurocode 7</span>
+    <span>Esri World Imagery &amp; NASA Blue Marble 8K</span>
   </div>
-  <div class="sources-right earth-sources-bar"><span>WGS-84 (EPSG:4326) · MGRS · 1.0g · HD Uydu Akışı (15 m/px)</span></div>
+  <div class="sources-right earth-sources-bar"><span>⚠ Saha Doğrulaması Zorunludur · WGS-84 · MGRS · 1.0g</span></div>
 </footer>
 
 <div id="about" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -854,7 +886,7 @@
     </div>
 
     <h3>6 · Season, radiation &amp; Monte Carlo weight sensitivity</h3>
-    <p>Seasonal insolation <code>S(φ, Lₛ)</code> uses Mars's 25.19° obliquity and orbital eccentricity (e = 0.0934, perihelion at Lₛ = 251°). Atmospheric column mass follows from MOLA elevation (16.4 g/cm² at datum, 11.1 km scale height) for chronic GCR dose (Gale Crater Curiosity RAD 0.64 mSv/day ± 18.8% uncertainty band) and a design-basis August-1972-class SPE assumption (λ = 15 g/cm²). The Monte Carlo test perturbs every weight <b>100 times</b> and reports <b>95% Wilson binomial confidence intervals</b> on Top-5 stability.</p>
+    <p>Seasonal insolation <code>S(φ, Lₛ)</code> uses Mars's 25.19° obliquity and orbital eccentricity (e = 0.0934, perihelion at Lₛ = 251°). Atmospheric column mass follows from MOLA elevation (16.4 g/cm² at datum, 11.1 km scale height) for chronic GCR dose (Gale Crater Curiosity RAD 0.64 mSv/day ± 18.8% uncertainty band) and a design-basis August-1972-class SPE (King fit, Orion CEV design basis, NASA NTRS 20140000593, λ = 15 g/cm²). The Monte Carlo test perturbs every weight <b>100 times</b> and reports <b>95% Wilson binomial confidence intervals</b> on Top-5 stability.</p>
 
     <h3>7 · Scale and data traceability</h3>
     <ul class="spec-list">
@@ -914,6 +946,7 @@
 <script src="caves.js"></script>
 <script src="planet_profiles.js"></script>
 <script src="scoring.js"></script>
+<script src="ignorance.js"></script>
 <script src="regions.js"></script>
 <script src="earth_roads.js"></script>
 <script src="astar.js"></script>

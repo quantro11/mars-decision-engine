@@ -13,7 +13,7 @@ License: MIT
 import struct
 import zlib
 import time
-from typing import Dict, List, Tuple, Optional, Any
+from typing import Dict
 
 # F Prime / cFS Frame Sync Pattern and OpCodes
 FRAME_SYNC_WORD = 0x5A5A4D45  # 'ZZME' (Quantro Mars Engine Sync)

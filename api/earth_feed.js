@@ -3,11 +3,13 @@
 'use strict';
 
 function decodePolyline(str) {
+  if (typeof str !== 'string' || !str.length) return [];
   let index = 0, lat = 0, lng = 0;
   const coordinates = [];
   while (index < str.length) {
     let shift = 0, result = 0, byte;
     do {
+      if (index >= str.length) return coordinates;
       byte = str.charCodeAt(index++) - 63;
       result |= (byte & 0x1f) << shift;
       shift += 5;
@@ -17,6 +19,7 @@ function decodePolyline(str) {
     shift = 0;
     result = 0;
     do {
+      if (index >= str.length) return coordinates;
       byte = str.charCodeAt(index++) - 63;
       result |= (byte & 0x1f) << shift;
       shift += 5;
@@ -45,12 +48,15 @@ async function fetchWithTimeout(url, ms) {
 }
 
 async function handler(req, res) {
-  const mode = String((req.query && req.query.mode) || 'status');
+  const q = (req && req.query) || {};
+  const mode = String(q.mode || 'status');
 
   if (mode === 'osrm') {
-    const sLat = parseFloat(req.query.sLat), sLon = parseFloat(req.query.sLon);
-    const gLat = parseFloat(req.query.gLat), gLon = parseFloat(req.query.gLon);
-    if (![sLat, sLon, gLat, gLon].every(Number.isFinite)) {
+    const sLat = parseFloat(q.sLat), sLon = parseFloat(q.sLon);
+    const gLat = parseFloat(q.gLat), gLon = parseFloat(q.gLon);
+    if (![sLat, sLon, gLat, gLon].every(Number.isFinite) ||
+        Math.abs(sLat) > 90 || Math.abs(gLat) > 90 ||
+        Math.abs(sLon) > 180 || Math.abs(gLon) > 180) {
       return res.status(400).json({ ok: false, error: 'Invalid coordinates' });
     }
     try {
@@ -75,8 +81,10 @@ async function handler(req, res) {
   }
 
   // Default: mode === 'status' (USGS Earthquakes + Open-Meteo Precipitation)
-  const lat = Number.isFinite(parseFloat(req.query && req.query.lat)) ? parseFloat(req.query.lat) : 36.20;
-  const lon = Number.isFinite(parseFloat(req.query && req.query.lon)) ? parseFloat(req.query.lon) : 36.16;
+  const rawLat = parseFloat(q.lat);
+  const rawLon = parseFloat(q.lon);
+  const lat = Number.isFinite(rawLat) ? Math.max(-90, Math.min(90, rawLat)) : 36.20;
+  const lon = Number.isFinite(rawLon) ? Math.max(-180, Math.min(180, rawLon)) : 36.16;
 
   const quakes = [];
   let precipitationMm = null, windKmH = null;
@@ -126,3 +134,4 @@ async function handler(req, res) {
 }
 
 module.exports = handler;
+module.exports.decodePolyline = decodePolyline;

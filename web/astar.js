@@ -36,6 +36,10 @@
    */
   function planInWindow(L, sx, sy, gx, gy, opts, margin, kmCol, kmRow) {
     const k = opts.k ?? 0.3, maxSlope = opts.maxSlope ?? 15;
+    // Optional ignorance layer: adds a per-cell penalty from the Ignorance Atlas.
+    // Default unknownCost=0 keeps the legacy cost model byte-for-byte.
+    const unknownCost = opts.unknownCost ?? 0;
+    const unknownW = unknownCost && L.unknown && L.unknown.length === L.width * L.height ? L.unknown : null;
     const W = L.width, H = L.height, sc = L.meta.slope.scale;
     const rScale = L.meta.rough ? L.meta.rough.scale : 0;
     const tiScale = L.meta.ti ? L.meta.ti.scale : 0;
@@ -97,7 +101,11 @@
         const dnPen = longGradeDeg < -5 ? 0.22 * (-longGradeDeg - 5) : 0;
         const crossSlopeDeg = Math.sqrt(Math.max(0, s * s - longGradeDeg * longGradeDeg));
         const crossPen = 0.20 * crossSlopeDeg;
-        const c = gScore[loc] + dist * (1 + k * (s + upPen + dnPen + crossPen + rPen + dPen));
+        // unknownW holds per-cell ignorance weight [0..1] (KNOWN=0, KNOWN_UNKNOWN=0.5, UNKNOWN_UNKNOWN=1).
+        // A positive unknownCost penalises routing through blind spots; negative values are clamped
+        // away to preserve A* admissibility (never reward re-entering an unmeasured cell).
+        const uPen = unknownW ? Math.max(0, unknownCost) * (unknownW[m] || 0) : 0;
+        const c = gScore[loc] + dist * (1 + k * (s + upPen + dnPen + crossPen + rPen + dPen)) + uPen;
         if (c < gScore[mLoc]) { gScore[mLoc] = c; came[mLoc] = loc; heap.push(mLoc, c + haversineKm(L.latOfRow(ny), L.lonOfCol(nx), glat, glon)); }
       }
     }
@@ -115,6 +123,16 @@
 
   function plan(L, sx, sy, gx, gy, opts = {}) {
     const W = L.width, H = L.height;
+    // seekUnknown: retarget the goal to the highest-ignorance cell (the black stain).
+    // Only active when an ignorance layer is supplied; legacy calls never reach here.
+    if (opts.seekUnknown && L.unknown && L.unknown.length === W * H) {
+      let best = -1, bestW = 0;
+      for (let i = 0; i < L.unknown.length; i++) {
+        const u = L.unknown[i] || 0;
+        if (u > bestW) { bestW = u; best = i; }
+      }
+      if (best >= 0) { gx = best % W; gy = (best / W) | 0; }
+    }
     const kmRow = (Math.PI * MARS_R) / H;
     const kmCol = new Float32Array(H);
     for (let y = 0; y < H; y++) kmCol[y] = Math.max(0.05, (2 * Math.PI * MARS_R / W) * Math.cos(L.latOfRow(y) * Math.PI / 180));

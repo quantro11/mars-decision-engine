@@ -273,7 +273,7 @@
 
   function setMode(m) {
     S.mode = m;
-    document.querySelectorAll('.mode-btn').forEach(b => {
+    document.querySelectorAll('.mode-btn[data-mode]').forEach(b => {
       const active = b.dataset.mode === m;
       b.classList.toggle('active', active);
       b.setAttribute('aria-pressed', active ? 'true' : 'false');
@@ -303,7 +303,7 @@
 
   // ------------------------------------------------------------ wiring
   document.querySelectorAll('.view-btn').forEach(b => b.onclick = () => setViewMode(b.dataset.view));
-  document.querySelectorAll('.mode-btn').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  document.querySelectorAll('.mode-btn[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
   if ($('#btn-relief') && globe) {
     const lvls = [1, 5, 8, 15];
     $('#btn-relief').onclick = () => { const v = lvls[(lvls.indexOf(globe.state.exaggeration) + 1) % lvls.length]; globe.state.exaggeration = v; $('#btn-relief').textContent = `${t('relief')} ${v}×`; viewport.draw(); };
@@ -438,20 +438,19 @@
     }
   }
 
+  function runIgnoranceDemo() {
+    const IG = window.IGNORANCE; if (!IG) return null;
+    const atlas = IG.buildAtlas(30, 30, { blackFrac: 0.4, seed: 20261118 }), frames = [IG.coverage(atlas)];
+    for (let step = 0; step < 4; step++) { IG.observe(atlas, IG.nextTargets(atlas, 60).map(t => t.index), { full: true }); frames.push(IG.coverage(atlas)); }
+    return { frames: frames.map(f => ({ confidence: f.confidence, ci: f.confidenceCI, burden: f.unknownBurden })), caption: IG.narrative(atlas) };
+  }
   try { if (localStorage.getItem('mde_hide_guide') === '1' && $('#welcome-guide')) $('#welcome-guide').classList.add('hidden'); } catch (e) { /* storage disabled */ }
   on('#guide-dismiss', 'onclick', () => { if ($('#welcome-guide')) $('#welcome-guide').classList.add('hidden'); try { localStorage.setItem('mde_hide_guide', '1'); } catch (e) { /* storage disabled */ } });
   if (I18N && I18N.getLang() === 'tr') applyLang('tr'); else { panels.buildPresets(); panels.buildSliders(); panels.renderRoute(); }
   renderLegend();
-
   layers.ensureFileDataBundle().then(() => {
-    const isFile = location.protocol === 'file:' && !!window.LAYER_DATA;
-    const coreKeys = ['elev', 'slope', 'rough', S.iceBand, 'ti', 'dust', 'cave'];
-    if (isFile) {
-      return Promise.all([...coreKeys, 'ice01', 'ice5', 'base'].map(layers.decode)).then(() => {
-        if (globe) globe.setLayers(layers.getBaseImg(), L.elev, W, H);
-        layers.loadVikingMosaic().then(() => viewport.draw()).catch(() => {});
-      });
-    }
+    const isFile = location.protocol === 'file:' && !!window.LAYER_DATA, coreKeys = ['elev', 'slope', 'rough', S.iceBand, 'ti', 'dust', 'cave'];
+    if (isFile) return Promise.all([...coreKeys, 'ice01', 'ice5', 'base'].map(layers.decode)).then(() => { if (globe) globe.setLayers(layers.getBaseImg(), L.elev, W, H); layers.loadVikingMosaic().then(() => viewport.draw()).catch(() => {}); });
     const basePromise = layers.loadVikingMosaic().catch(() => layers.decode('base'));
     return Promise.all([...coreKeys.map(layers.decode), basePromise]).then(() => {
       if (globe) globe.setLayers(layers.getBaseImg(), L.elev, W, H);
@@ -459,18 +458,14 @@
       setTimeout(() => { ['ice01', 'ice5'].forEach(k => { if (!L[k]) layers.decode(k).then(() => syncWorkerLayer(k)).catch(() => {}); }); }, 300);
     });
   }).then(async () => {
-    L.ice = L[S.iceBand];
-    await initWorkerLayers();
+    L.ice = L[S.iceBand]; await initWorkerLayers();
     window.addEventListener('resize', viewport.resize);
     if (typeof ResizeObserver === 'function' && $('.map-wrap')) new ResizeObserver(viewport.resize).observe($('.map-wrap'));
-    viewport.resize();
-    rescore();
-    $('#loading').classList.add('hidden');
-    applyDemoLink();
+    viewport.resize(); rescore(); $('#loading').classList.add('hidden'); applyDemoLink();
   }).catch(err => {
     if ($('#loading')) $('#loading').innerHTML = `<div class="loading-title">Failed to decode planetary layers</div><div class="loading-sub">${escHtml(err && err.message ? err.message : err)}</div>`;
   });
-
   if (location.protocol.startsWith('http') && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-  window.MDE = { L, S, globe, cellValues: layers.cellValues, rescore, setViewMode };
+  window.MDE = { L, S, globe, cellValues: layers.cellValues, rescore, setViewMode, runIgnoranceDemo };
+  if (location.search && new URLSearchParams(location.search).get('demo') === 'ignorance') setTimeout(runIgnoranceDemo, 0);
 })();

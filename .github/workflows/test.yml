@@ -13,11 +13,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: node tools/build.js
       - run: node tests/scoring.test.js
       - run: node tests/ui.test.js
+      - run: node tests/tactical_eva.test.js
+      - run: node tests/ignorance.test.js
       - run: node tests/integrity.test.js
-      - run: pip install numpy pillow
+      - run: pip install numpy pillow ruff
+      - run: ruff check --select E9,F,B data_pipeline robotics tests
       - run: python tests/test_pipeline.py
+      - run: python tests/test_robotics.py
+      - run: python tests/test_flight_qualification.py
       - run: node tests/e2e.test.js
-      - run: node tools/build.js
       - run: node tools/validate.js > /dev/null

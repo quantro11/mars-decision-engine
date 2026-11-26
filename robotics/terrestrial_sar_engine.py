@@ -12,7 +12,7 @@ License: MIT
 
 import math
 import json
-from typing import Dict, List, Tuple, Any, Optional
+from typing import Dict, List, Any
 
 EARTH_G = 9.80665              # Earth surface gravity (m/s^2)
 EARTH_R_M = 6371000.0          # Earth volumetric mean radius (m)

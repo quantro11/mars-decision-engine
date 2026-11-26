@@ -332,8 +332,8 @@
   const SEGMENTS = RAW.segments.map((s) => ({
     ...s,
     status: ROAD_STATUS.OPEN,
-    reason: 'Ulaşım Normal · Açık',
-    autoSource: 'KGM/OSM'
+    reason: 'Tatbikat Varsayılanı · Açık (Saha doğrulaması zorunludur)',
+    autoSource: 'OSM/OSRM Tatbikat'
   }));
 
   const SEG_BY_ID = Object.create(null);
@@ -343,15 +343,15 @@
     autoSync: true,
     liveApiAvailable: false,
     lastSyncIso: new Date().toISOString(),
-    sourceLabel: 'KGM / AFAD / OSM Otonom Akış',
+    sourceLabel: 'Deprem/Sel Tatbikat Senaryosu (USGS + Open-Meteo + OSRM)',
     quakes: [],
     weatherHazards: [],
     logs: [
-      'OSM / KGM 53 ana karayolu koridoru sisteme yüklendi (2160×1080 Kara/Deniz maskesi aktif).'
+      'OpenStreetMap / OSRM 53 ana karayolu koridoru yüklendi (Tatbikat senaryosu · Saha doğrulaması zorunludur).'
     ]
   };
 
-  // Deterministic disaster + autonomous road status evaluator
+  // Deterministic disaster drill scenario + USGS/Open-Meteo road status evaluator
   function evaluateAutonomousStatus(opts = {}) {
     const scId = opts.scenarioId || 'maras';
     const rainMm = typeof opts.rainMm === 'number' ? opts.rainMm : 35;
@@ -361,11 +361,11 @@
     for (const seg of SEGMENTS) {
       if (seg.manualOverride) continue;
       seg.status = ROAD_STATUS.OPEN;
-      seg.reason = 'Ulaşım Normal · KGM Onaylı Açık';
-      seg.autoSource = 'KGM/AFAD Otonom';
+      seg.reason = 'Tatbikat Senaryosu · Açık (Saha doğrulaması zorunludur)';
+      seg.autoSource = 'Tatbikat Modeli (OSRM)';
     }
 
-    const setAuto = (id, status, reason, src = 'AFAD/KGM Sensör') => {
+    const setAuto = (id, status, reason, src = 'Tatbikat Senaryosu') => {
       const s = SEG_BY_ID[id];
       if (!s || s.manualOverride) return;
       s.status = status;
@@ -373,27 +373,27 @@
       s.autoSource = src;
     };
 
-    // Active scenario earthquake/flood disruptions (realistic KGM bulletins)
+    // Earthquake/flood drill scenario assumptions (modeled exercise, not live official KGM/AFAD feed)
     if (scId === 'maras') {
-      setAuto('d825_kir_nur', ROAD_STATUS.BLOCKED_COLLAPSE, 'Fay Kırığı & Yarma Çökmesi (Hassa-İslahiye Tam Kapalı)', 'AFAD Uydu SAR');
-      setAuto('d825_bel_isk', ROAD_STATUS.DAMAGED_PARTIAL, 'Belen Geçidi Heyelan/Şev Kayması (Tek Şerit Kontrollü)', 'KGM Bülten');
-      setAuto('d850_adi_mal', ROAD_STATUS.DAMAGED_PARTIAL, 'Erkenek Tüneli / Viyadük Kontrolü (Ağır Taşıt Yasak)', 'KGM Bülten');
+      setAuto('d825_kir_nur', ROAD_STATUS.BLOCKED_COLLAPSE, 'Tatbikat Senaryosu: Fay Kırığı & Yarma Çökmesi (Hassa-İslahiye Kapalı)', 'Deprem Tatbikat Senaryosu');
+      setAuto('d825_bel_isk', ROAD_STATUS.DAMAGED_PARTIAL, 'Tatbikat Senaryosu: Belen Geçidi Şev Kayması (Tek Şerit Kontrollü)', 'Deprem Tatbikat Senaryosu');
+      setAuto('d850_adi_mal', ROAD_STATUS.DAMAGED_PARTIAL, 'Tatbikat Senaryosu: Erkenek Tüneli / Viyadük Kontrolü (Ağır Taşıt Kısıtlı)', 'Deprem Tatbikat Senaryosu');
     } else if (scId === 'marmara') {
-      setAuto('o4_koc_ist', ROAD_STATUS.BLOCKED_COLLAPSE, 'Köprü & Viyadük Deprem Hasar Kontrolü (TEM Kısmi/Kapalı)', 'AFAD Marmara');
-      setAuto('o5_ist_bur', ROAD_STATUS.DAMAGED_PARTIAL, 'Dilovası/Körfez Sıvılaşma Zemin Oturması (Kontrollü)', 'KGM Marmara');
+      setAuto('o4_koc_ist', ROAD_STATUS.BLOCKED_COLLAPSE, 'Tatbikat Senaryosu: Viyadük Hasar Simülasyonu (TEM Kapalı)', 'Deprem Tatbikat Senaryosu');
+      setAuto('o5_ist_bur', ROAD_STATUS.DAMAGED_PARTIAL, 'Tatbikat Senaryosu: Kıyı Sıvılaşma Simülasyonu (Kontrollü)', 'Deprem Tatbikat Senaryosu');
     } else if (scId === 'rize') {
-      setAuto('d010_riz_art', ROAD_STATUS.BLOCKED_COLLAPSE, 'Şiddetli Yağış & Heyelan (Sahil Yolu Ulaşıma Kapandı)', 'AFAD Taşkın');
-      setAuto('d100_tra_erz', ROAD_STATUS.DAMAGED_PARTIAL, 'Zigana Geçidi Sis & Heyelan Riski (Ağır Tır Kısıtlı)', 'KGM Trabzon');
+      setAuto('d010_riz_art', ROAD_STATUS.BLOCKED_COLLAPSE, 'Tatbikat Senaryosu: Şiddetli Yağış & Heyelan Simülasyonu (Kapalı)', 'Sel/Heyelan Tatbikat Senaryosu');
+      setAuto('d100_tra_erz', ROAD_STATUS.DAMAGED_PARTIAL, 'Tatbikat Senaryosu: Zigana Geçidi Heyelan Riski (Ağır Tır Kısıtlı)', 'Sel/Heyelan Tatbikat Senaryosu');
     }
 
     // Autonomous weather trigger: heavy rain closes flood/mountain passes
     if (rainMm >= 95) {
-      setAuto('d825_bel_isk', ROAD_STATUS.CLOSED_WEATHER, `Şiddetli Yağış (${rainMm} mm) · Heyelan Nedeniyle Kapalı`, 'Meteoroloji Otonom');
-      setAuto('d010_tra_riz', ROAD_STATUS.DAMAGED_PARTIAL, `Taşkın Uyarısı (${rainMm} mm) · Tek Şerit Geçiş`, 'Meteoroloji Otonom');
+      setAuto('d825_bel_isk', ROAD_STATUS.CLOSED_WEATHER, `Sel/Heyelan Tatbikatı (${rainMm} mm) · Geçit Kapalı`, 'Open-Meteo / Yağış Modeli');
+      setAuto('d010_tra_riz', ROAD_STATUS.DAMAGED_PARTIAL, `Taşkın Tatbikatı (${rainMm} mm) · Tek Şerit Geçiş`, 'Open-Meteo / Yağış Modeli');
     }
     if (rainMm >= 160) {
-      setAuto('d010_riz_art', ROAD_STATUS.CLOSED_WEATHER, `Ekstrem Sel (${rainMm} mm) · Ulaşıma Tam Kapalı`, 'Meteoroloji Otonom');
-      setAuto('d400_ant_mer', ROAD_STATUS.DAMAGED_PARTIAL, `Kıyı Heyelanı (${rainMm} mm) · Ağır Araç Bekletiliyor`, 'Meteoroloji Otonom');
+      setAuto('d010_riz_art', ROAD_STATUS.CLOSED_WEATHER, `Ekstrem Sel Tatbikatı (${rainMm} mm) · Ulaşıma Kapalı`, 'Open-Meteo / Yağış Modeli');
+      setAuto('d400_ant_mer', ROAD_STATUS.DAMAGED_PARTIAL, `Kıyı Heyelan Tatbikatı (${rainMm} mm) · Ağır Araç Kısıtlı`, 'Open-Meteo / Yağış Modeli');
     }
 
     // Check against dynamic USGS quakes & scenario hazard rings
@@ -465,7 +465,7 @@
       const data = await res.json();
       if (!data || !data.ok) return null;
       FEED_STATE.liveApiAvailable = true;
-      FEED_STATE.sourceLabel = 'USGS + Open-Meteo + KGM Canlı Akış';
+      FEED_STATE.sourceLabel = 'USGS + Open-Meteo + OSRM Tatbikat Akışı';
       if (Array.isArray(data.quakes)) {
         FEED_STATE.quakes = data.quakes.map((q) => ({
           lat: q.lat,
@@ -914,7 +914,7 @@
         const app = planMaskGridAStar(startLat, startLon, sNear.node.lat, sNear.node.lon, 'land', hazards);
         legs.push({ type: 'road', path: app ? app.path : [{ lat: startLat, lon: startLon }, { lat: sNear.node.lat, lon: sNear.node.lon }], distKm: app ? app.distKm : sNear.distKm, timeMin: ((app ? app.distKm : sNear.distKm) / veh.maxSpeedKmH) * 60, label: `Karayolu Bağlantısı` });
       }
-      legs.push({ type: 'road', path: landGraph.path, distKm: landGraph.distKm, timeMin: landGraph.timeMin, label: `KGM / OSM Açık Karayolu Ağı` });
+      legs.push({ type: 'road', path: landGraph.path, distKm: landGraph.distKm, timeMin: landGraph.timeMin, label: `OSM / OSRM Açık Karayolu Ağı` });
       if (gNear.distKm > 1.5) {
         const egr = planMaskGridAStar(gNear.node.lat, gNear.node.lon, goalLat, goalLon, 'land', []);
         legs.push({ type: 'road', path: egr ? egr.path : [{ lat: gNear.node.lat, lon: gNear.node.lon }, { lat: goalLat, lon: goalLon }], distKm: egr ? egr.distKm : gNear.distKm, timeMin: ((egr ? egr.distKm : gNear.distKm) / veh.maxSpeedKmH) * 60, label: `Hedef İntikali` });
@@ -930,7 +930,7 @@
         waypoints: wps.slice(0, 7), roadList: landGraph.usedRoadNames,
         notice: seaCross
           ? `Kesintisiz Karayolu Koridoru: ${veh.shortName} denize girmeden ${landGraph.usedRoadNames.length} karayolu etabından (Suriye/Mısır/K.Afrika sahil otoyolu) geçerek hedefe ulaşıyor.`
-          : `Açık KGM/OSM Karayolu Ağı: ${landGraph.usedRoadNames.length} güzergah etabı · Kapalı/hasarlı yollar (${getRoadFeedSummary().counts.blocked} kapalı) baypas edildi.`
+          : `Açık OSM/OSRM Karayolu Ağı: ${landGraph.usedRoadNames.length} güzergah etabı · Kapalı/hasarlı yollar (${getRoadFeedSummary().counts.blocked} kapalı) baypas edildi.`
       });
     }
 

@@ -220,7 +220,7 @@
       'pn.designBasisSpeOnSurface': 'Major solar storm dose (unshielded)',
       'pn.shieldedMRegolith': 'Dose under {0} m soil cover',
       'pn.regolithFor100Msv2': 'Soil depth needed for safe dose (≤ 100 mSv)',
-      'pn.speFiguresUseAnAssumed': 'Note: Based on a worst-case 1972-class solar storm (~1 Sv behind 5 g/cm²), not a live forecast. Largest storm measured on Mars so far (Sept 2017, Curiosity RAD) was ~0.4 mGy.',
+      'pn.speFiguresUseAnAssumed': 'Note: Based on an August 1972-class SPE (King fit, Orion CEV design basis, NASA NTRS 20140000593; ~1 Sv behind 5 g/cm²), not a live forecast. Largest storm measured on Mars so far (Sept 2017, Curiosity RAD) was ~0.4 mGy.',
       'pn.profileSol20Onset10': 'Storm timeline: Starts sol 20 · builds over 10 sols · peaks for 40 sols · clears over 30 sols.',
       'pn.addFissionPowerKilopowerClass': 'Tip: Add at least one 10 kW Kilopower nuclear reactor so the base stays powered and heated during peak dust.',
       'pn.stormSimulationBlackoutOnSol': 'Storm simulation: blackout on sol {0}.',
@@ -546,7 +546,7 @@
       'pn.designBasisSpeOnSurface': 'Yüzeyde tasarım SPE dozu',
       'pn.shieldedMRegolith': 'Siperli ({0}m regolit)',
       'pn.regolithFor100Msv2': '≤ 100 mSv için regolit',
-      'pn.speFiguresUseAnAssumed': 'SPE değerleri varsayımsal Ağustos-1972 benzeri olayı (~1 Sv / 5 g/cm²) esas alır; anlık tahmin değildir.',
+      'pn.speFiguresUseAnAssumed': 'SPE değerleri Ağustos 1972 sınıfı SPE (King fit, Orion CEV tasarım temeli, NASA NTRS 20140000593; ~1 Sv / 5 g/cm²) referansını esas alır; anlık tahmin değildir.',
       'pn.profileSol20Onset10': 'Profil: Sol 20 başlangıç · 10-sol artış · 40-sol plato · 30-sol azalış.',
       'pn.addFissionPowerKilopowerClass': 'Yük ve ısıtmayı ayakta tutmak için fisyon (Kilopower, 10 kWe hedefi) ekleyin.',
       'pn.stormSimulationBlackoutOnSol': 'Fırtına simülasyonu: sol {0} kesintisi.',
@@ -829,7 +829,7 @@
       </div>
     </div>
     <h3>6 · Mevsim, radyasyon ve Monte Carlo (N=100) ağırlık duyarlılığı</h3>
-    <p>Mevsimsel insolasyon Mars’ın 25.19° eksen eğikliğini ve yörünge dışmerkezliğini (e = 0.0934, günberi Lₛ = 251°) içerir. Atmosfer sütun kütlesi (16.4 g/cm², 11.1 km ölçek yüksekliği) Gale Krateri GCR dozunu (±%18.8 küresel belirsizlik aralığıyla) ve Ağustos-1972 tasarım SPE olayını hesaplar. Monte Carlo testi tüm ağırlıkları <b>100 kez</b> sarsarak <b>%95 Wilson güven aralığıyla</b> İlk-5 kararlılığını ölçer.</p>
+    <p>Mevsimsel insolasyon Mars’ın 25.19° eksen eğikliğini ve yörünge dışmerkezliğini (e = 0.0934, günberi Lₛ = 251°) içerir. Atmosfer sütun kütlesi (16.4 g/cm², 11.1 km ölçek yüksekliği) Gale Krateri GCR dozunu (±%18.8 küresel belirsizlik aralığıyla) ve Ağustos 1972 sınıfı SPE (King fit, Orion CEV tasarım temeli, NASA NTRS 20140000593, λ = 15 g/cm²) referans olayını hesaplar. Monte Carlo testi tüm ağırlıkları <b>100 kez</b> sarsarak <b>%95 Wilson güven aralığıyla</b> İlk-5 kararlılığını ölçer.</p>
     <h3>7 · Ölçek ve veri izlenebilirliği</h3>
     <ul class="spec-list">
       <li><b>Ölçek:</b> Küresel haritalar (~5 km/px MOLA) küçük kaya ve kraterleri göremez. Yürüyüş rotası için HiRISE stereo arazi modelleri (1.0–2.0 m/post, Mars’ın &lt;%3’ü) gerekir; uygulama 100 m Taktik EVA hücrelerinden daha ince arazi modellemez.</li>

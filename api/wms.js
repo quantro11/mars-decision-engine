@@ -24,6 +24,9 @@ function parseVicar(buf) {
     return m ? m[1] : def;
   };
   const lblSize = parseInt(match(/LBLSIZE=(\d+)/, '0'), 10);
+  if (!Number.isFinite(lblSize) || lblSize <= 0 || lblSize > buf.length) {
+    throw new Error('Invalid VICAR LBLSIZE header');
+  }
   const hdr = buf.subarray(0, lblSize).toString('latin1');
   const mHdr = (re, def) => {
     const m = hdr.match(re);
@@ -36,11 +39,18 @@ function parseVicar(buf) {
   const nl = parseInt(mHdr(/\bNL=(\d+)/, '0'), 10);
   const nbb = parseInt(mHdr(/\bNBB=(\d+)/, '0'), 10);
   const nlb = parseInt(mHdr(/\bNLB=(\d+)/, '0'), 10);
+  if (ns <= 0 || nl <= 0 || ns > 2048 || nl > 2048) {
+    throw new Error(`Invalid VICAR dimensions: ${ns}x${nl}`);
+  }
   const bpe = fmt === 'DOUB' ? 8 : fmt === 'REAL' ? 4 : fmt === 'HALF' ? 2 : 1;
   const recSize = parseInt(mHdr(/\bRECSIZE=(\d+)/, String(ns * bpe)), 10);
   const leReal = realFmt === 'RIEEE';
   const leInt = intFmt === 'LOW';
   const baseOff = lblSize + nlb * recSize;
+  const minRequired = baseOff + (nl - 1) * recSize + nbb + ns * bpe;
+  if (recSize < nbb + ns * bpe || minRequired > buf.length) {
+    throw new Error('Truncated VICAR raster payload');
+  }
   const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
   const values = new Array(ns * nl);
   for (let r = 0; r < nl; r++) {
@@ -60,11 +70,12 @@ function parseVicar(buf) {
 }
 
 async function handler(req, res) {
-  const layer = String(req.query.layer || '');
+  const q = (req && req.query) || {};
+  const layer = String(q.layer || '');
   if (!ALLOWED_LAYERS.has(layer)) {
     return res.status(400).json({ error: 'Unsupported WMS layer requested' });
   }
-  const rawBox = String(req.query.bbox || '').split(',').map(Number);
+  const rawBox = String(q.bbox || '').split(',').map(Number);
   if (rawBox.length !== 4 || rawBox.some((x) => !Number.isFinite(x))) {
     return res.status(400).json({ error: 'Invalid bbox parameter' });
   }
@@ -72,7 +83,7 @@ async function handler(req, res) {
   if (lat0 < -90 || lat1 > 90 || lat0 >= lat1 || lon0 >= lon1 || lon1 - lon0 > 5 || lat1 - lat0 > 5) {
     return res.status(400).json({ error: 'BBOX out of tactical range (max 5 deg span)' });
   }
-  const size = Math.max(4, Math.min(80, parseInt(req.query.size || '40', 10) || 40));
+  const size = Math.max(4, Math.min(80, parseInt(q.size || '40', 10) || 40));
 
   // JMARS rejects percent-encoded image%2Fvicar, so pass literal FORMAT=image/vicar
   const url =

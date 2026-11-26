@@ -334,10 +334,10 @@
           : `<p class="help">${tr ? 'Etkin rota seçilmedi. Rota telemetrisi eklemek için Modül II (Rover rotası) sekmesini kullanın.' : 'No active traverse waypoints designated. Switch to Module II (Rover Route) to include path telemetry.'}</p>`}
         </div>
         <div>
-          <h3>${tr ? '3. Küresel Toz Fırtınası, Toz Riski İndeksi ve SPE Siperleme' : '3. Global Dust-Storm, Dust-Risk Index &amp; SPE Shielding'}</h3>
+          <h3>${tr ? '3. Küresel Toz Fırtınası, Toz Riski İndeksi ve Ağustos 1972 Sınıfı SPE Siperleme' : '3. Global Dust-Storm, Dust-Risk Index &amp; August-1972-Class SPE Shielding'}</h3>
           <p>${tr
-            ? `<b>${esc(ds.station_region)}</b> (<code>${esc(FMT.fmtLat(ds.lat_deg))}</code>) istasyonunda <b>L<sub>s</sub> = ${ds.season_ls_deg}°</b> (${esc(trDom(ds.season_name))}), tepe <code>τ = ${ds.tau_peak}</code>, ${ds.panel_area_m2} m² güneş paneli + ${ds.kilopower_units} Kilopower (10 kWe): <b>${ds.survives_blackout ? 'Üs hayatta kalır (min rezerv ' + ds.min_battery_kwh + ' kWh, min iç sıcaklık ' + ds.min_hab_interior_c + '°C)' : 'Sol ' + ds.blackout_sol + ' gününde kesinti' + (ds.thermal_freeze_sol !== null ? ' · 0°C altı Sol ' + ds.thermal_freeze_sol : '')}</b>. ${ds.spe_design_basis_assumption.regolith_cover_m} m regolit altında tasarım SPE dozu: <code>${ds.spe_design_basis_assumption.shielded_dose_msv} mSv</code> (${esc(trDom(ds.spe_design_basis_assumption.survival_status))}).`
-            : `Simulated at <b>${esc(ds.station_region)}</b> (<code>${esc(FMT.fmtLat(ds.lat_deg))}</code>) during <b>L<sub>s</sub> = ${ds.season_ls_deg}°</b> (${esc(ds.season_name)}), peak <code>τ = ${ds.tau_peak}</code>, ${ds.panel_area_m2} m² array + ${ds.kilopower_units} Kilopower unit(s, 10 kWe design target): <b>${ds.survives_blackout ? 'Base survives (min reserve ' + ds.min_battery_kwh + ' kWh, min habitat temp ' + ds.min_hab_interior_c + '°C)' : 'Blackout on Sol ' + ds.blackout_sol + (ds.thermal_freeze_sol !== null ? ' · below 0°C Sol ' + ds.thermal_freeze_sol : '')}</b>. Design-basis SPE assumption behind ${ds.spe_design_basis_assumption.regolith_cover_m} m regolith: <code>${ds.spe_design_basis_assumption.shielded_dose_msv} mSv</code> (${esc(ds.spe_design_basis_assumption.survival_status)}).`}</p>
+            ? `<b>${esc(ds.station_region)}</b> (<code>${esc(FMT.fmtLat(ds.lat_deg))}</code>) istasyonunda <b>L<sub>s</sub> = ${ds.season_ls_deg}°</b> (${esc(trDom(ds.season_name))}), tepe <code>τ = ${ds.tau_peak}</code>, ${ds.panel_area_m2} m² güneş paneli + ${ds.kilopower_units} Kilopower (10 kWe): <b>${ds.survives_blackout ? 'Üs hayatta kalır (min rezerv ' + ds.min_battery_kwh + ' kWh, min iç sıcaklık ' + ds.min_hab_interior_c + '°C)' : 'Sol ' + ds.blackout_sol + ' gününde kesinti' + (ds.thermal_freeze_sol !== null ? ' · 0°C altı Sol ' + ds.thermal_freeze_sol : '')}</b>. ${ds.spe_design_basis_assumption.regolith_cover_m} m regolit altında <b>Ağustos 1972 sınıfı SPE (King fit, Orion CEV tasarım temeli, NASA NTRS 20140000593)</b> dozu: <code>${ds.spe_design_basis_assumption.shielded_dose_msv} mSv</code> (${esc(trDom(ds.spe_design_basis_assumption.survival_status))}).`
+            : `Simulated at <b>${esc(ds.station_region)}</b> (<code>${esc(FMT.fmtLat(ds.lat_deg))}</code>) during <b>L<sub>s</sub> = ${ds.season_ls_deg}°</b> (${esc(ds.season_name)}), peak <code>τ = ${ds.tau_peak}</code>, ${ds.panel_area_m2} m² array + ${ds.kilopower_units} Kilopower unit(s, 10 kWe design target): <b>${ds.survives_blackout ? 'Base survives (min reserve ' + ds.min_battery_kwh + ' kWh, min habitat temp ' + ds.min_hab_interior_c + '°C)' : 'Blackout on Sol ' + ds.blackout_sol + (ds.thermal_freeze_sol !== null ? ' · below 0°C Sol ' + ds.thermal_freeze_sol : '')}</b>. Design-basis <b>August-1972-class SPE (King fit, Orion CEV design basis, NASA NTRS 20140000593)</b> behind ${ds.spe_design_basis_assumption.regolith_cover_m} m regolith: <code>${ds.spe_design_basis_assumption.shielded_dose_msv} mSv</code> (${esc(ds.spe_design_basis_assumption.survival_status)}).`}</p>
           ${ds.ml_dust_forecast ? (tr
             ? `<p><b>Toz kalkışı risk indeksi (sezgisel, doğrulanmamış; 0–100):</b> +1 dk Vorteks <code>${ds.ml_dust_forecast.p_vortex_1m_pct}</code> · +6 dk Saltasyon <code>${ds.ml_dust_forecast.p_saltation_6m_pct}</code> · +15 dk PBL <code>${ds.ml_dust_forecast.p_pbl_15m_pct}</code> · +1–3 Sol Bölgesel (MDAD) <code>${ds.ml_dust_forecast.p_regional_1sol_pct}</code> (Koridor: ${esc(ds.ml_dust_forecast.primary_corridor)}, u<sub>*</sub>/u<sub>*t</sub>=${ds.ml_dust_forecast.bagnold_ratio}).</p>`
             : `<p><b>Dust-lifting risk index (heuristic, not validated; 0–100):</b> +1 min Vortex <code>${ds.ml_dust_forecast.p_vortex_1m_pct}</code> · +6 min Saltation <code>${ds.ml_dust_forecast.p_saltation_6m_pct}</code> · +15 min PBL <code>${ds.ml_dust_forecast.p_pbl_15m_pct}</code> · +1–3 Sol Regional (MDAD) <code>${ds.ml_dust_forecast.p_regional_1sol_pct}</code> (Corridor: ${esc(ds.ml_dust_forecast.primary_corridor)}, u<sub>*</sub>/u<sub>*t</sub>=${ds.ml_dust_forecast.bagnold_ratio}).</p>`) : ''}
@@ -353,16 +353,16 @@
         </table>` : ''}
       <div class="modal-grid mt-sm">
         <div>
-          <h3>${tr ? '5. Dünya Çift Kullanım: AFAD &amp; Afet Lojistiği' : '5. Earth Dual-Use: AFAD SAR &amp; Disaster Logistics'}</h3>
+          <h3>${tr ? '5. Dünya Çift Kullanım: Deprem / Sel Tatbikat Senaryosu' : '5. Earth Dual-Use: Earthquake / Flood Drill Scenario'}</h3>
           <p>${tr
-            ? '<b>AFAD Sahra Hastanesi &amp; Konteyner Kent:</b> Eğim ≤ 3° (taşkın yatağı ve heyelan koruma sınırı), zemin oturma riski ve ulaşım arterlerine erişim analizi. <b>Kurtarma Personeli Biyoenerjetiği (Earth 1.0g):</b> 4.0 km/sa yürüyüşte 22 kg teçhizatla saatlik güç tüketimi <code>432 W (~372 kcal/sa)</code>, hidrasyon ihtiyacı <code>0.86 L/sa</code>. <b>İnsansız Kara Aracı (İKA):</b> Arama-kurtarma robotları için MAVLink WPL 110 ve AFAD CBS uyumlu GeoJSON kurtarma koridoru üretilir.'
-            : '<b>AFAD Field Hospital &amp; Container City Siting:</b> Slope ≤ 3° (flash flood / landslide exclusion), soil bearing assessment, and logistics arterial connectivity. <b>Rescue Crew Bioenergetics (Earth 1.0g):</b> At 4.0 km/h with 22 kg pack, metabolic consumption is <code>432 W (~372 kcal/h)</code>, hydration demand <code>0.86 L/h</code>. <b>Unmanned Ground Vehicles (UGV):</b> Autonomous SAR navigation waypoints exported via MAVLink WPL 110 and GIS GeoJSON.'}</p>
+            ? '<b>⚠ SAHA DOĞRULAMASI ZORUNLUDUR:</b> Dünya modülü resmi AFAD veya KGM iç ağ verisiyle beslenmez; açık kaynak <b>USGS sismik kataloğu + Open-Meteo meteoroloji + OpenStreetMap / OSRM (53 ana koridor)</b> verileri üzerinde çalışan bir <b>deprem/sel tatbikat senaryosudur</b>. <b>Sahra Hastanesi Simülasyonu:</b> Eğim ≤ 3° (ISO 668) ve Eurocode 7 heyelan FS ≥ 1.5. <b>Personel Biyoenerjetiği (1.0g Pandolf):</b> 4.0 km/sa yürüyüşte 22 kg teçhizatla <code>432 W (~372 kcal/sa)</code>, su ihtiyacı <code>0.86 L/sa</code>.'
+            : '<b>⚠ FIELD VERIFICATION MANDATORY:</b> The Earth module is an <b>earthquake/flood drill scenario</b> powered by open <b>USGS seismic + Open-Meteo weather + OpenStreetMap/OSRM</b> data (not a live official AFAD/KGM feed). <b>Field Hospital Siting:</b> Slope ≤ 3° and Eurocode 7 landslide FS ≥ 1.5. <b>Crew Bioenergetics (1.0g Pandolf):</b> <code>432 W (~372 kcal/h)</code>, hydration <code>0.86 L/h</code>.'}</p>
         </div>
         <div>
-          <h3>${tr ? '6. Doğrulama ve Kapsam' : '6. Validation &amp; Scope'}</h3>
+          <h3>${tr ? '6. Doğrulama &amp; Tek Çağrı: "Omurgayı Kendi Sahana Getir"' : '6. Validation &amp; Single CTA: "Bring the Backbone to Your Field"'}</h3>
           <p class="help">${tr
-            ? '9 gerçek Mars iniş aracında ort. 90. yüzdelik (geometrik 89.), 39 NASA HLS-2015 keşif bölgesinde 71. yüzdelik (p < 0.005) ve 4 bağımsız yaya EVA biyom senaryosunda doğrulama sağlanmıştır.'
-            : 'Orbital suitability benchmark (90th pct across 9 landers, 71st across 39 HLS-2015 zones, p < 0.005) is validated independently from 4 multi-biome Foot EVA routing & PLSS scenarios.'}</p>
+            ? '9 gerçek Mars iniş aracında 90. yüzdelik, 39 NASA HLS-2015 keşif bölgesinde 71. yüzdelik (p < 0.005) doğrulama. <b>Tek CTA — Omurgayı Kendi Sahana Getir:</b> Kurumsal tatbikat pilot daveti ve açık BYO-Layer API başvurusu (tüm çıktılarda saha doğrulaması zorunludur).'
+            : 'Validated at the 90th pct across 9 Mars landers and 71st pct across 39 HLS-2015 zones (p < 0.005). <b>Single CTA — Bring the Backbone to Your Field:</b> Institutional drill pilot invitation & open BYO-Layer API onboarding (field verification mandatory).'}</p>
         </div>
       </div>`;
   }
@@ -390,8 +390,10 @@
     const sarGeo = {
       type: 'FeatureCollection',
       metadata: {
-        system: 'Martiap Terrestrial SAR & AFAD Disaster Logistics Engine (1.0g WGS84)',
-        standard: 'AFAD / INSARAG Wilderness Search & Rescue Compatible',
+        system: 'Martiap Earth Earthquake/Flood Drill Scenario Engine (1.0g WGS84)',
+        provenance: 'USGS Earthquake Catalog + Open-Meteo Weather + OpenStreetMap/OSRM (Not an official live AFAD/KGM feed)',
+        mandatory_notice: 'SAHA DOĞRULAMASI ZORUNLUDUR — FIELD VERIFICATION MANDATORY',
+        cta: 'Omurgayı kendi sahana getir (Pilot Daveti + Açık API Başvurusu)',
         generated_at: new Date().toISOString(),
         guidelines: 'Slope <= 3° for field hospitals; Infinite-slope Landslide FS >= 1.5; Pandolf 1.0g 4.0 km/h hydration pace',
       },

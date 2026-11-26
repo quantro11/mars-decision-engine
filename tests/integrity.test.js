@@ -34,11 +34,38 @@ for (const s of [...scripts, 'worker.js', 'sw.js']) {
   const code = fs.readFileSync(path.join(WEB, s), 'utf8');
   new vm.Script(code, { filename: s });
 }
-for (const apiFile of ['api/wms.js']) {
+for (const apiFile of ['api/wms.js', 'api/earth_feed.js']) {
   assert.ok(fs.existsSync(path.join(ROOT, apiFile)), `Missing serverless proxy: ${apiFile}`);
   const apiSrc = fs.readFileSync(path.join(ROOT, apiFile), 'utf8');
   new vm.Script(apiSrc, { filename: apiFile });
   assert.ok(!apiSrc.includes('2025-05-01'), `Hardcoded 2025-05-01 date cap must not exist in ${apiFile}`);
+}
+// Serverless proxy input validation & parser hardening checks (offline, no network calls)
+{
+  const wms = require('../api/wms.js');
+  const earthFeed = require('../api/earth_feed.js');
+  const makeRes = () => {
+    const out = { statusCode: 200, body: null, headers: {} };
+    out.setHeader = (k, v) => { out.headers[k] = v; };
+    out.status = (c) => { out.statusCode = c; return out; };
+    out.json = (b) => { out.body = b; return out; };
+    return out;
+  };
+  const rBadLayer = makeRes();
+  wms({ query: { layer: 'evil_layer', bbox: '0,0,1,1' } }, rBadLayer);
+  assert.strictEqual(rBadLayer.statusCode, 400, 'api/wms rejects unsupported layer');
+  const rBadBox = makeRes();
+  wms({ query: { layer: 'mola_hrsc_blend_topo_v2', bbox: '0,0,20,20' } }, rBadBox);
+  assert.strictEqual(rBadBox.statusCode, 400, 'api/wms rejects oversized bbox (>5 deg)');
+  assert.throws(() => wms.parseVicar(Buffer.from("LBLSIZE=64 FORMAT='REAL' NS=10 NL=10")), /Truncated|Invalid/, 'parseVicar rejects truncated payload');
+
+  const rBadOsrm = makeRes();
+  earthFeed({ query: { mode: 'osrm', sLat: '999', sLon: '36', gLat: '37', gLon: '37' } }, rBadOsrm);
+  assert.strictEqual(rBadOsrm.statusCode, 400, 'api/earth_feed rejects out-of-range OSRM coordinates');
+  const poly = earthFeed.decodePolyline('_p~iF~ps|U_ulLnnqC_mqNvxq`@');
+  assert.strictEqual(poly.length, 3, 'decodePolyline decodes standard Google polyline');
+  assert.ok(Math.abs(poly[0].lat - 38.5) < 1e-3 && Math.abs(poly[0].lon - (-120.2)) < 1e-3, 'decodePolyline first coordinate matches');
+  assert.deepStrictEqual(earthFeed.decodePolyline(''), [], 'decodePolyline handles empty input');
 }
 assert.ok(fs.readFileSync(path.join(WEB, 'app.js'), 'utf8').includes("serviceWorker.register('./sw.js')"), 'web/app.js registers offline service worker sw.js');
 assert.ok(fs.readFileSync(path.join(WEB, 'sw.js'), 'utf8').includes('./layers/elev.png'), 'web/sw.js caches planetary raster layers');
@@ -101,7 +128,7 @@ for (const rel of ['index.html', 'style.css', 'ui/i18n.js']) {
   assert.ok(!/(?:45\+|≥\s*45)\s*L\/sol/.test(txt), `Invented L/sol extraction claim in web/${rel}`);
   assert.ok(!/empty-reticle/.test(txt), `Orphan empty-reticle selector in web/${rel}`);
 }
-for (const rel of ['app.js', 'globe3d.js', 'style.css', 'scoring.js', 'ui/landing_site.js', 'ui/map2d.js', 'ui/charts.js', 'ui/panels.js', 'ui/overlays.js', 'ui/brief.js', 'ui/i18n.js']) {
+for (const rel of ['app.js', 'globe3d.js', 'style.css', 'scoring.js', 'ignorance.js', 'earth_roads.js', 'ui/landing_site.js', 'ui/map2d.js', 'ui/charts.js', 'ui/panels.js', 'ui/overlays.js', 'ui/brief.js', 'ui/i18n.js']) {
   const txt = fs.readFileSync(path.join(WEB, rel), 'utf8');
   assert.ok(!/[ \t]+$/m.test(txt), `Trailing whitespace found in web/${rel}`);
 }
@@ -131,7 +158,7 @@ assert.ok(hdrKeys.has('Cache-Control'), 'vercel.json sets asset Cache-Control');
 // 8. dist/ build synchronization check (when dist/ exists, core web scripts must match web/)
 const DIST = path.join(ROOT, 'dist');
 if (fs.existsSync(DIST)) {
-  for (const rel of ['index.html', 'style.css', 'app.js', 'planet_profiles.js', 'scoring.js', 'astar.js', 'storm.js', 'globe3d.js', 'sw.js', 'ui/landing_site.js', 'ui/panels.js', 'ui/brief.js']) {
+  for (const rel of ['index.html', 'style.css', 'app.js', 'planet_profiles.js', 'scoring.js', 'ignorance.js', 'earth_roads.js', 'astar.js', 'storm.js', 'globe3d.js', 'sw.js', 'ui/landing_site.js', 'ui/panels.js', 'ui/brief.js']) {
     assert.ok(fs.existsSync(path.join(DIST, rel)), `dist/${rel} exists in production bundle`);
     assert.strictEqual(
       fs.readFileSync(path.join(DIST, rel), 'utf8'),

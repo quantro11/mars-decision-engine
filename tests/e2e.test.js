@@ -186,6 +186,22 @@ async function runHttpE2E(browserPath, securityHeaders) {
       try {
         const u = new URL(reqUrl);
         if (u.hostname === 'mde.local') {
+          if (u.pathname.startsWith('/api/earth_feed')) {
+            const payload = JSON.stringify({
+              ok: true,
+              syncedAt: '2026-11-26T00:00:00.000Z',
+              quakes: [{ lat: 37.2, lon: 37.0, mag: 4.1, place: 'Drill Test Quake', time: 1700000000000 }],
+              precipitationMm: 12,
+              windKmH: 18
+            });
+            await cdp.send('Fetch.fulfillRequest', {
+              requestId: params.requestId,
+              responseCode: 200,
+              responseHeaders: [{ name: 'Content-Type', value: 'application/json; charset=utf-8' }, ...securityHeaders],
+              body: Buffer.from(payload).toString('base64')
+            }, sessionId);
+            return;
+          }
           let rel = decodeURIComponent(u.pathname);
           if (rel === '/' || rel === '') rel = '/index.html';
           rel = rel.replace(/^\/+/, '');
@@ -223,6 +239,15 @@ async function runHttpE2E(browserPath, securityHeaders) {
           }, sessionId);
           return;
         }
+        if (u.hostname === 'services.arcgisonline.com') {
+          await cdp.send('Fetch.fulfillRequest', {
+            requestId: params.requestId,
+            responseCode: 200,
+            responseHeaders: [{ name: 'Content-Type', value: 'image/png' }],
+            body: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+          }, sessionId);
+          return;
+        }
         await cdp.send('Fetch.failRequest', {
           requestId: params.requestId,
           errorReason: 'BlockedByClient'
@@ -254,6 +279,7 @@ async function runHttpE2E(browserPath, securityHeaders) {
         { urlPattern: 'http://mde.local/*' },
         { urlPattern: 'https://fonts.googleapis.com/*' },
         { urlPattern: 'https://fonts.gstatic.com/*' },
+        { urlPattern: 'https://services.arcgisonline.com/*' },
         { urlPattern: 'https://api.nasa.gov/*' }
       ]
     }, sessionId);
@@ -657,6 +683,32 @@ async function runHttpE2E(browserPath, securityHeaders) {
     assert(lsCheck.hasCirclePt && lsCheck.scaleRatio > 1.2, `Range circle projects surface coords scaled by view.scale (scaleRatio=${lsCheck.scaleRatio})`);
     assert(lsCheck.compatTxt.includes('/ 100') && lsCheck.sumTxt.length > 10 && lsCheck.walkTxt.includes('kcal/h') && lsCheck.stormTxt.includes('m'), 'Compatibility, summary, walk/EVA, and dust-storm tests render in Landing site tab');
     assert(lsCheck.closedAfterX, 'Clicking red X clears landing site setup and blue circle');
+
+    // 7c. Ignorance Atlas demo API + Earth Earthquake/Flood Drill Mode & clean Mars return
+    const igDemo = await evalJS(`window.MDE && typeof window.MDE.runIgnoranceDemo === 'function' ? window.MDE.runIgnoranceDemo() : null`);
+    assert(igDemo && Array.isArray(igDemo.frames) && igDemo.frames.length === 5, 'MDE.runIgnoranceDemo returns 5 coverage frames');
+    assert(igDemo.frames[0].confidence < igDemo.frames[4].confidence, 'Ignorance Atlas demo confidence increases across observations');
+    assert(igDemo.caption.includes('Güven %') && igDemo.caption.includes('bilinmez'), `Ignorance Atlas caption missing: ${igDemo.caption}`);
+
+    await evalJS(`document.querySelector('.mode-btn[data-mode="afad"]').click()`);
+    const earthCheck = await waitFor(() => evalJS(`(() => {
+      const panel = document.getElementById('panel-afad');
+      const banner = document.getElementById('afad-verification-banner');
+      if (!panel || panel.classList.contains('hidden') || !banner) return null;
+      return { banner: banner.textContent, bodyClass: document.body.className };
+    })()`), 'Earth Disaster Drill mode activation');
+    assert(earthCheck.banner.includes('SAHA DOĞRULAMASI ZORUNLUDUR'), 'Earth mode renders mandatory field-verification banner');
+
+    await evalJS(`(() => {
+      const inp = document.getElementById('afad-stage-coord');
+      inp.value = '37.58, 36.93';
+      document.getElementById('afad-stage-run-btn').click();
+    })()`);
+    const stageNote = await evalJS(`document.getElementById('afad-verdict-note').textContent`);
+    assert(stageNote.includes('SAHA DOĞRULAMASI ZORUNLUDUR'), `Earth stage coordinate run updates verdict with mandatory disclaimer: ${stageNote}`);
+
+    await evalJS(`document.getElementById('btn-return-mars').click()`);
+    await waitFor(() => evalJS(`document.getElementById('panel-afad').classList.contains('hidden') && !document.getElementById('panel-landing').classList.contains('hidden')`), 'Clean return to Mars mode');
 
     // 8. Verify zero CSP violations, zero page errors, zero console errors
     const violations = await evalJS(`window.__cspViolations || []`);
